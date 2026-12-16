@@ -1,16 +1,29 @@
 /**
- * Pure deterministic turn simulation for TIDEGLASS (Session 1).
+ * Pure deterministic turn simulation for TIDEGLASS (Session 2).
  *
  * One room (pool-00), one verb (WADE), one enemy (Glass Eel), one failure (SWEPT).
  *
- * - WADE is N/E/S/W one tile. Bumping a glass wall or the border rejects
- *   cleanly without spending a turn and without moving the eel.
+ * Maze rule — THE RISING TIDE:
+ *   Every accepted WADE floods the tile you just left (POOL -> DEEP).
+ *   Deep water is unwalkable; you cannot wade back into it. Bumping glass
+ *   does not flood. The eel swims and is unaffected. The gate never floods.
+ *   Route choice is the decision: the short line and the safe line flood
+ *   differently, and every step commits.
+ *
+ * Named edge-decision node #1 — THE GLASS RINGS:
+ *   If you bump glass with the eel right beside you (Manhattan 1), the glass
+ *   rings and the eel steps back one patrol tile (instead of staying).
+ *   One sentence: "If you bump glass with the eel right beside you, the glass
+ *   rings and the eel steps back." Finite: bump (yes/no) x adjacent (yes/no).
+ *   A bump that rings spends the turn (steps+1, eel back, no flood).
+ *   A bump that does not ring is free (no eel move, no steps).
+ *
  * - The Glass Eel follows a fixed rectangular patrol loop, one tile per
- *   accepted WADE. It does not pathfind, does not chase, and does not
- *   change speed. Pillars snag the player, never the eel — the loop is
- *   authored to stay on open pool.
+ *   accepted WADE (forward) or per ringing bump (back). It does not
+ *   pathfind, does not chase, and does not change speed.
  * - Contact (player onto eel, or eel onto player) is SWEPT. Reaching the
  *   tide-gate is CLEARED. Retry is a fresh createGame.
+ * - Authored priority: swept > cleared (being caught on the gate tile is swept).
  *
  * No randomness, no DOM, no storage here. main.js owns persistence and input.
  */
@@ -19,6 +32,7 @@ export const TILE = Object.freeze({
   WALL: 0,
   POOL: 1,
   GATE: 2,
+  DEEP: 3,
 });
 
 export const DIRS = Object.freeze({
@@ -70,7 +84,7 @@ export const EEL_PATROL = Object.freeze([
 export const EEL_START_INDEX = 8; // (7,6) — timed so holding north gets swept
 
 export function buildRoom(seed = 0) {
-  // Session 1 has one hand-authored room. Seed is accepted for future
+  // Session 2 still has one hand-authored room. Seed is accepted for future
   // seeded variants but does not change pool-00 yet.
   const tiles = [];
   let playerStart = { x: 4, y: 9 };
@@ -123,6 +137,28 @@ export function isWalkable(room, x, y) {
   return t === TILE.POOL || t === TILE.GATE;
 }
 
+export function manhattan(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+
+export function isEelAdjacent(state) {
+  return manhattan(state.player, state.eel) === 1;
+}
+
+/**
+ * Pure node predicate for THE GLASS RINGS.
+ * Returns true iff (bump is into a wall) AND (eel is Manhattan 1 away).
+ * Exported for exhaustive truth-table testing.
+ */
+export function evaluateGlassRings(state, dirName) {
+  const d = DIRS[dirName];
+  if (!d) return false;
+  const nx = state.player.x + d.dx;
+  const ny = state.player.y + d.dy;
+  const isWall = tileAt(state.room, nx, ny) === TILE.WALL;
+  return isWall && isEelAdjacent(state);
+}
+
 export function createGame(seed = 0) {
   const room = buildRoom(seed);
   return {
@@ -132,10 +168,13 @@ export function createGame(seed = 0) {
     player: { ...room.playerStart },
     eel: { ...room.eelStart, patrolIndex: room.eelStartIndex },
     steps: 0,
+    glassRingsUsed: 0,
     lastEvent: {
       type: 'start',
       dir: null,
       eelMoved: false,
+      nodeId: null,
+      nodeName: null,
       message: null,
     },
   };
@@ -168,18 +207,25 @@ export function nextEelStep(state) {
   return { x: next.x, y: next.y, patrolIndex: nextIndex };
 }
 
+export function prevEelStep(state) {
+  const patrol = state.room.patrol;
+  const prevIndex = (state.eel.patrolIndex - 1 + patrol.length) % patrol.length;
+  const prev = patrol[prevIndex];
+  return { x: prev.x, y: prev.y, patrolIndex: prevIndex };
+}
+
 function sameCell(a, b) {
   return a.x === b.x && a.y === b.y;
 }
 
 /**
  * Attempt one WADE. Returns { accepted, state }.
- * - Rejected (wall/border): state unchanged, eel does not move.
- * - Accepted: player moves, steps+1, eel advances one patrol tile.
- * - Contact after either move: status 'swept'.
- * - Gate: status 'cleared' (eel still advances on the clearing step,
- *   but contact is checked first — being caught on the gate tile is swept,
- *   not cleared. Authored priority: swept > cleared.)
+ * - Bump wall, eel not adjacent: rejected, no eel move, no steps, no flood.
+ * - Bump wall, eel adjacent (THE GLASS RINGS): accepted as a turn —
+ *   steps+1, eel steps back one patrol tile, no flood, check contact.
+ * - Bump deep (flooded): rejected, no eel move, no steps.
+ * - Wade onto pool/gate: player moves, steps+1, left tile floods to DEEP,
+ *   eel advances forward, check contact, check gate.
  */
 export function stepPlayer(state, dirName) {
   if (state.status !== 'playing') {
@@ -190,41 +236,128 @@ export function stepPlayer(state, dirName) {
 
   const nx = state.player.x + d.dx;
   const ny = state.player.y + d.dy;
-  if (!isWalkable(state.room, nx, ny)) {
+  const target = tileAt(state.room, nx, ny);
+
+  if (target === TILE.WALL) {
+    // Node #1: THE GLASS RINGS
+    if (evaluateGlassRings(state, dirName)) {
+      const next = cloneState(state);
+      next.steps += 1;
+      next.glassRingsUsed += 1;
+      const back = prevEelStep(next);
+      next.eel = { x: back.x, y: back.y, patrolIndex: back.patrolIndex };
+      if (sameCell(next.player, next.eel)) {
+        next.status = 'swept';
+        next.lastEvent = {
+          type: 'swept',
+          dir: dirName,
+          eelMoved: true,
+          nodeId: 'glass-rings',
+          nodeName: 'THE GLASS RINGS',
+          message: 'The eel has you.',
+        };
+        return { accepted: true, state: next };
+      }
+      next.lastEvent = {
+        type: 'glass-rings',
+        dir: dirName,
+        eelMoved: true,
+        nodeId: 'glass-rings',
+        nodeName: 'THE GLASS RINGS',
+        message: 'The glass rings!',
+      };
+      return { accepted: true, state: next };
+    }
     const next = cloneState(state);
-    next.lastEvent = { type: 'blocked', dir: dirName, eelMoved: false, message: 'Glass wall.' };
+    next.lastEvent = {
+      type: 'blocked',
+      dir: dirName,
+      eelMoved: false,
+      nodeId: null,
+      nodeName: null,
+      message: 'Glass wall.',
+    };
     return { accepted: false, state: next };
   }
 
+  if (target === TILE.DEEP) {
+    const next = cloneState(state);
+    next.lastEvent = {
+      type: 'blocked',
+      dir: dirName,
+      eelMoved: false,
+      nodeId: null,
+      nodeName: null,
+      message: 'The tide has taken it.',
+    };
+    return { accepted: false, state: next };
+  }
+
+  // POOL or GATE: accepted wade. Flood the tile we left.
   const next = cloneState(state);
+  const leftX = next.player.x;
+  const leftY = next.player.y;
   next.player = { x: nx, y: ny };
   next.steps += 1;
+  // THE RISING TIDE: left tile floods (never the gate — gate is never left
+  // because clearing ends the run, but guard anyway).
+  if (next.room.tiles[leftY][leftX] === TILE.POOL) {
+    next.room.tiles[leftY][leftX] = TILE.DEEP;
+  }
 
   // Player onto eel: swept before eel moves.
   if (sameCell(next.player, next.eel)) {
     next.status = 'swept';
-    next.lastEvent = { type: 'swept', dir: dirName, eelMoved: false, message: 'The eel has you.' };
+    next.lastEvent = {
+      type: 'swept',
+      dir: dirName,
+      eelMoved: false,
+      nodeId: null,
+      nodeName: null,
+      message: 'The eel has you.',
+    };
     return { accepted: true, state: next };
   }
 
-  // Eel advances one patrol tile.
+  // Eel advances one patrol tile forward.
   const step = nextEelStep(next);
   next.eel = { x: step.x, y: step.y, patrolIndex: step.patrolIndex };
 
   // Eel onto player: swept.
   if (sameCell(next.player, next.eel)) {
     next.status = 'swept';
-    next.lastEvent = { type: 'swept', dir: dirName, eelMoved: true, message: 'The eel has you.' };
+    next.lastEvent = {
+      type: 'swept',
+      dir: dirName,
+      eelMoved: true,
+      nodeId: null,
+      nodeName: null,
+      message: 'The eel has you.',
+    };
     return { accepted: true, state: next };
   }
 
   // Gate: cleared.
-  if (tileAt(next.room, nx, ny) === TILE.GATE) {
+  if (target === TILE.GATE) {
     next.status = 'cleared';
-    next.lastEvent = { type: 'cleared', dir: dirName, eelMoved: true, message: 'Through the tide-gate.' };
+    next.lastEvent = {
+      type: 'cleared',
+      dir: dirName,
+      eelMoved: true,
+      nodeId: null,
+      nodeName: null,
+      message: 'Through the tide-gate.',
+    };
     return { accepted: true, state: next };
   }
 
-  next.lastEvent = { type: 'wade', dir: dirName, eelMoved: true, message: null };
+  next.lastEvent = {
+    type: 'wade',
+    dir: dirName,
+    eelMoved: true,
+    nodeId: null,
+    nodeName: null,
+    message: null,
+  };
   return { accepted: true, state: next };
 }

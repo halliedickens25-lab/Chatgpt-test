@@ -17,3 +17,10 @@
   - Do not touch `Minime` (`fzrfuckydeerxaqxjwbw`), `dead-air-clock` (`fhenjjipflnidvbmovvn`), or `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`).
   - Do not promise that a cron job can launch a new agent session.
   - Do not create a Supabase clock or workflow in Session 1 (brief §6: never build two things at once; queued in PROGRESS §4.4).
+
+## 2026-12-16 — Session 2 (maze rule + node #1)
+
+- **Maze rule named: THE RISING TIDE.** Every accepted wade floods the tile you left (`POOL → DEEP`, unwalkable). Bumping does not flood. The eel swims unaffected. Reason: movement-linked commitment makes *route choice* the decision (short vs safe), not a reflex timer. BFS-verified solvable in 10 steps (`up,up,right,up×6,left`); holding north still swept.
+- **Decision node #1 named: THE GLASS RINGS.** One sentence, kept verbatim in `tests/game.test.js`: *If you bump glass with the eel right beside you, the glass rings and the eel steps back.* Finite: bump (wall) × adjacent (Manhattan 1) = 4 cases. Ringing spends the turn (`steps+1`, eel back one patrol tile, no flood); non-ringing bump is free. Self-limiting (after one ring the eel leaves adjacency, so no stall exploit). Eel stepping back onto the player is swept (authored priority, pinned by test).
+- **Correction loop worked:** Session 1's safe route used a backtrack (`down`) to time the eel. With flood-behind that step is blocked, so the test route was updated to a sideways detour — the rule, not the test, was right. Holding-north-swept still holds.
+- **Not built on purpose (queue discipline):** nodes #2–#5 wait for ten minutes of human play. Supabase clock, AUTONOMY update, workflow, fairness sweep queued in PROGRESS §4. No design doc written.

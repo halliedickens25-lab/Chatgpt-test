@@ -15,6 +15,7 @@
 export const PALETTE = Object.freeze({
   abyss: '#0b1e2d',
   pool: '#1e4a5a',
+  deep: '#0e2f42',
   glass: '#7fd8c9',
   sand: '#e8dcc3',
   kelp: '#2e7d6b',
@@ -53,6 +54,13 @@ export function drawTile(ctx, tile, px, py, size) {
     ctx.fillStyle = P.foam;
     const c = Math.floor(size / 2);
     ctx.fillRect(px + c - 3, py + c - 3, 6, 6);
+  } else if (tile === 3) {
+    // Deep water (flooded): darker pool with foam flecks.
+    ctx.fillStyle = P.deep;
+    ctx.fillRect(px, py, size, size);
+    ctx.fillStyle = P.foam;
+    ctx.fillRect(px + 3, py + 3, 2, 2);
+    ctx.fillRect(px + size - 5, py + size - 5, 2, 2);
   }
 }
 

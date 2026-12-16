@@ -18,10 +18,10 @@ A pixel-art maze RPG where you wade a drowned glass conservatory one thumb at a 
 
 Abyss `#0b1e2d`, pool `#1e4a5a`, glass `#7fd8c9`, sand `#e8dcc3`, kelp `#2e7d6b`, coral `#e86a5e`, foam `#f2f5ef`. High contrast for bright phone screens; shape separates every tile type.
 
-## Planned spine (not yet built)
+## Planned spine (Session 2 — built)
 
-1. **Maze rule (Session 2):** the tide rises one mark per wade — pools flood behind you, so route choice is the decision. Designed first, built after playtest.
-2. **Five named edge-decision nodes (Sessions 2–3):** deterministic, finite, one-sentence rules shipped before adding content. None built yet — queued behind human play.
+1. **Maze rule — THE RISING TIDE (built):** every wade floods the tile you left (deep water, unwalkable). Bumping does not flood. Every step commits; the sideways route replaces the backtrack.
+2. **Five named edge-decision nodes (Sessions 2–3):** deterministic, finite, one-sentence rules shipped before adding content. #1 **THE GLASS RINGS (built)** — if you bump glass with the eel right beside you, the glass rings and the eel steps back. #2–#5 queued behind human play.
 3. **Dual path (later):** pure arcade descent (ignore tablets, 3-minute bursts) or deep RPG delve (six verbs unlocked via relics, endlessly re-edged). Neither punishes the other.
 4. **Genre shifts (last 20%):** driven by *who tends the glass* (a new keeper changes rules, camera, and verbs — diegetic, not a level select).
 5. **Monetization (honest):** free complete web demo; $9.99–$14.99 base; optional $4.99 cosmetic-only supporter pack; one later $6.99 expansion. Zero currencies, timers, or paid hints; 100% completable free.
