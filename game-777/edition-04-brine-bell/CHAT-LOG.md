@@ -41,3 +41,18 @@
   - Added `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said sheet).
   - Verified *Twice-Rung* fires live on retry step 2 (`rippleAt: {7, 1}`, pulling Dredger east away from the player).
 - **Honest gap:** Real human 10-minute phone playtest is ready to run via `PLAYTEST.md` but cannot be executed by an agent alone; Node #5 (*The Toll of the Dry Boot*) and chained descent are held behind that playtest gate per brief §6.
+
+## 2026-12-16 — Resume verification
+
+- The supplied branch already contains `game-777/edition-04-brine-bell/`, its Drive mirror, clock, workflow, and playable one-room prototype. Continued this edition rather than creating a duplicate folder/project or altering any other edition.
+- One-sentence build: **BRINE BELL is a thumb-first pixel-art maze RPG about crossing a drowning salt mine, where dry salt buys quiet steps and brine splashes give a blind Dredger a dangerous two-tile lunge.**
+- Verified `npm test` (`22/22` pass), the live preview health endpoint (`/health` → `edition: 04-brine-bell`), and the HTML response; no real phone-thumb playtest was performed.
+- GitHub lists the edition-04 scheduled workflow as active on the default branch; no completed run appeared in the workflow run list at this check. A merged schedule is eligible to run but cannot wake an agent session.
+- No mechanics changed: preserve the existing human-playtest gate before adding Node #5 or chained descent. Existing project notes record the working title, 8 hrs/week cadence, and phone-portrait priority.
+
+## 2026-12-16 — Retry-mode sweep instrumentation
+
+- **Scope:** Completed queued T-06 in `SUB_AGENT_TASKS.md`; this is measurement tooling only, not a new mechanic and not a substitute for the human playtest.
+- **Changed:** `scripts/sweep.js` now replays each pilot once using first-attempt visited tiles as prior chalk (limited to the latest 48 marks, matching local persistence) and retains the death cairn only after a catch. It reports retry win/loss metrics plus per-node counts and the *Twice-Rung* hit rate. Fresh-run stats remain separate and unchanged. `tests/sweep.test.js` pins deterministic retry behavior; `reports/sweep-summary.json` contains the latest 100-seed results; `README.md` and `PROGRESS.md` reflect the new state.
+- **Tests:** `npm test` passed 23/23; `npm run sweep -- 100` returned `HOLDS`. Fresh sharp/cautious/sloppy wins remain `100/68/27`; retry *Twice-Rung* hits were `94/99/96` respectively.
+- **Not verified:** Human phone feel remains untested; this sweep cannot validate whether the edge decision is memorable or legible. Keep Node #5 and chained descent behind T-05.
