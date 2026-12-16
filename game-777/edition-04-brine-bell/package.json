@@ -1,0 +1,17 @@
+{
+  "name": "edition-04-brine-bell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BRINE BELL — descend a flooded salt mine where every brine splash doubles the blind Dredger's stride.",
+  "scripts": {
+    "test": "node --test",
+    "start": "node prototype/serve.js",
+    "sweep": "node scripts/sweep.js",
+    "check": "node --check prototype/src/main.js && node --check prototype/src/game.js && node --check prototype/src/room.js && node --check prototype/src/art.js && node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "UNLICENSED"
+}

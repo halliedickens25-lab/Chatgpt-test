@@ -1,0 +1,54 @@
+{
+  "generatedBy": "game-777/edition-04-brine-bell/scripts/sweep.js",
+  "version": "0.1.0",
+  "chambers": 100,
+  "verdict": "HOLDS",
+  "problems": [],
+  "byPilot": {
+    "sharp": {
+      "chambers": 100,
+      "wins": 99,
+      "winRate": 0.99,
+      "avgStepsOnWin": 15.44,
+      "avgSplashesOnWin": 3.45,
+      "lossReasons": {
+        "unsolvable": 1
+      },
+      "earliestLoss": {
+        "seed": 43,
+        "reason": "unsolvable"
+      }
+    },
+    "cautious": {
+      "chambers": 100,
+      "wins": 67,
+      "winRate": 0.67,
+      "avgStepsOnWin": 21.9,
+      "avgSplashesOnWin": 3.55,
+      "lossReasons": {
+        "timeout": 8,
+        "caught": 25
+      },
+      "earliestLoss": {
+        "seed": 2,
+        "reason": "timeout"
+      }
+    },
+    "sloppy": {
+      "chambers": 100,
+      "wins": 29,
+      "winRate": 0.29,
+      "avgStepsOnWin": 24.59,
+      "avgSplashesOnWin": 4.76,
+      "lossReasons": {
+        "timeout": 8,
+        "caught": 63
+      },
+      "earliestLoss": {
+        "seed": 0,
+        "reason": "timeout"
+      }
+    }
+  },
+  "when": "local"
+}
