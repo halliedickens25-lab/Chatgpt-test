@@ -228,3 +228,17 @@ survivor while the test lost four seeds in six. There is one pilot now, shared.
 The rough edge above is now narrower but not gone: the dial stops binding for a 550 ms operator
 (98%), and buying tension with scrutiny costs the sharp pilot its perfect record (1.08 → sharp 94%).
 The next lever is intrusion cadence, not the band.
+
+### 2026-12-16 — the score, and the end of the survival chase
+
+Tried the lever section 9 named: intrusion cadence, tightening toward dawn. It does not work as a
+difficulty lever, and the reason is in the rules — resolving an intrusion halves heat, so more
+static means more cooling. It ships for texture.
+
+So the tension went where it can actually live: a grade. Every night counts warnings and missed
+static and grades S to F, and the dawn screen shows it under the verdict. Measured: sharp S:22
+A:12 B:14, human S:13 A:22 B:11, sloppy A:1 C:4 D:1 F:42 — the ladder is ordered even though
+survival saturates at 100/98/13. A distance-from-the-middle grade was tried first and thrown away:
+it punishes aiming low, which is the correct late-night strategy.
+
+29/29 tests, sweep holds. The night now has a score rather than a difficulty wall.

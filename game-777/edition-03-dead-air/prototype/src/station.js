@@ -124,6 +124,13 @@ const SCRUTINY_DAWN = tune('DEAD_AIR_SCRUTINY', 1.05);
 const REST_TIGHTEN = tune('DEAD_AIR_REST', 0.45);
 /** Permanent heat added by each warning: they keep looking at you. */
 const WATCH_AFTER_WARNING = tune('DEAD_AIR_WATCH', 0.25);
+/**
+ * How much of the intrusion gap is removed by dawn. At 0.35 the worst-case gap
+ * between static events falls from about 20 s to about 13 s late in the night.
+ * Intrusion presses deliberately bypass the cut cooldown (see pressCut), so a
+ * tight cadence is pressure, never an impossible input.
+ */
+const INTRUSION_DAWN = tune('DEAD_AIR_INTRUSION', 0.35);
 
 export function createNight({ seed = '777', channels = CHANNELS } = {}) {
   const adoption = {};
@@ -151,6 +158,9 @@ export function createNight({ seed = '777', channels = CHANNELS } = {}) {
     nextIntrusion: 14000,
     failures: 0,
     warnings: 0,
+    resolved: 0,
+    bandMs: 0,
+    onalMs: 0,
     darkFor: 0,
     hotFor: 0,
     cutCooldown: 0,
@@ -271,6 +281,7 @@ export function pressCut(state) {
 
 function resolveIntrusion(state) {
   state.intrusion = null;
+  state.resolved = (state.resolved ?? 0) + 1;
   state.heat = Math.max(0, state.heat * 0.5);
   state.signal = Math.min(100, state.signal + 12);
   state.cutCooldown = CUT_COOLDOWN_MS;
@@ -306,7 +317,13 @@ function scheduleNextIntrusion(state) {
   const minGap = 6000;
   const maxGap = 20000;
   const gap = maxGap - (maxGap - minGap) * Math.min(1, state.heat);
-  state.nextIntrusion = gap * (0.75 + state.rng() * 0.5);
+  // The clock tightens toward dawn: the windows stay exactly as long, so the test
+  // is still fair to a slow hand, but there is less time between them. Answering
+  // an intrusion forces a cut, and a cut drops the audience toward a floor that
+  // is rising — so cadence is the one lever that squeezes a lag-limited operator
+  // without shortening the reaction time they are given.
+  const tighten = 1 - INTRUSION_DAWN * nightProgress(state);
+  state.nextIntrusion = gap * tighten * (0.75 + state.rng() * 0.5);
 }
 
 /* --------------------------------------------------------------------- tick */
@@ -355,6 +372,14 @@ export function tick(state, dt) {
 
   // Heat: popularity is the danger, and so is the noise the other one eats.
   const band = bandAt(nightProgress(state));
+
+  // Broadcast quality: how much of the night the number was actually inside the
+  // band. Survival alone cannot tell a clean night from a lucky one, and once
+  // both edges became survivable (see the staircase), survival stopped being the
+  // thing a good operator is trying to do. Holding the window is.
+  state.onalMs += dt;
+  if (state.viewers >= band.low && state.viewers <= band.high) state.bandMs += dt;
+
   const over = Math.max(0, state.viewers - band.high) / (1 - band.high);
 
   /*
@@ -465,12 +490,50 @@ function spawnIntrusion(state) {
   emit(state, 'intrusion', ch.id);
 }
 
+/**
+ * The grade. Survival is the floor, not the score: a night spent inside the band
+ * is a different night from a night spent scrambling back into it, and the sweep
+ * reports both so a change that makes the game easier cannot hide behind a
+ * win rate that was already 100%.
+ */
+function gradeOf(won, warnings, missed) {
+  if (!won) return 'F';
+  const slips = warnings + missed;
+  if (slips === 0) return 'S';
+  if (slips === 1) return 'A';
+  if (slips === 2) return 'B';
+  if (slips === 3) return 'C';
+  return 'D';
+}
+
+const GRADE_LINE = {
+  S: 'A clean broadcast. Nothing slipped, nobody looked.',
+  A: 'One wobble, covered in time.',
+  B: 'The picture held. Mostly.',
+  C: 'You were on air. That was about it.',
+  D: 'Dawn, by luck rather than by hand.',
+  F: 'The night took the station.',
+};
+
 /** Final rating, for the dawn screen. */
 export function report(state) {
   const v = Math.round(state.viewers * 100);
+  const inBand = state.onalMs > 0 ? state.bandMs / state.onalMs : 0;
+  // The grade counts events, not geometry. Geometry was tried and abandoned: a
+  // pilot that aims low on purpose — correct once the top of the dial is watched
+  // — scores badly on any "distance from the middle" measure, so a margin-based
+  // grade punished the right strategy and separated nobody (sharp and human both
+  // landed in the same two buckets). What actually differs between a careful hand
+  // and a careless one is how much slipped.
+  const grade = gradeOf(state.mode === 'WON', state.warnings ?? 0, state.failures);
   return {
     viewers: v,
     failures: state.failures,
+    grade,
+    gradeLine: GRADE_LINE[grade],
+    inBand: Math.round(inBand * 100),
+    warnings: state.warnings ?? 0,
+    intrusions: { resolved: state.resolved ?? 0, missed: state.failures },
     peak: Math.round((state.peakViewers ?? v)),
     verdict:
       state.mode === 'WON'

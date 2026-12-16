@@ -40,6 +40,7 @@ import {
   NIGHT_MS,
   BAND,
   bandAt,
+  report as nightReport
 } from '../prototype/src/station.js';
 import { VISIBLE_SEGMENTS, segmentTarget, isActive } from '../prototype/src/audience.js';
 import { makePilot } from '../prototype/src/pilot.js';
@@ -82,6 +83,8 @@ function playNight(seed, pilot) {
     clock: state.mode === 'WON' ? '06:00' : null,
     viewers: Math.round(state.viewers * 100),
     peak: Math.round(state.peakViewers ?? state.viewers * 100),
+    grade: nightReport(state).grade,
+    inBand: nightReport(state).inBand,
     failures: state.failures,
     // How far into the night the wheel came off. A loss at 05:50 is a knife
     // edge; a loss at 03:20 means the opening is wrong.
@@ -111,12 +114,19 @@ export function sweep({ count = 48 } = {}) {
     const earliest = losses.length
       ? losses.reduce((a, b) => (a.survivedMs <= b.survivedMs ? a : b))
       : null;
+    const grades = { S: 0, A: 0, B: 0, C: 0, D: 0, F: 0 };
+    for (const r of rows) grades[r.grade] = (grades[r.grade] ?? 0) + 1;
+    const avgInBand = rows.length
+      ? Number((rows.reduce((a, r) => a + r.inBand, 0) / rows.length).toFixed(1))
+      : 0;
     return {
       pilot: pilot.name,
       nights: rows.length,
       wins,
       winRate: Number((wins / rows.length).toFixed(3)),
       expected: pilot.expect,
+      avgInBand,
+      grades,
       reasons,
       earliestLoss: earliest ? { seed: earliest.seed, atMs: earliest.survivedMs } : null,
     };
@@ -213,9 +223,15 @@ function main() {
       const reasons = Object.entries(p.reasons)
         .map(([k, v]) => `${k.toLowerCase()} ${v}`)
         .join(', ');
+      const ladder = Object.entries(p.grades)
+        .filter(([, n]) => n > 0)
+        .map(([g, n]) => `${g}:${n}`)
+        .join(' ');
       console.log(
         `  ${p.pilot.padEnd(7)} ${String(p.wins).padStart(3)}/${p.nights} survived ` +
           `(${(p.winRate * 100).toFixed(0)}%, wanted ${(p.expected * 100).toFixed(0)}%)` +
+          `   in band ${String(p.avgInBand).padStart(5)}%` +
+          (ladder ? `   grades ${ladder}` : '') +
           (reasons ? `   loses to: ${reasons}` : '')
       );
     }

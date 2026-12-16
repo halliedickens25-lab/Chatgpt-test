@@ -288,3 +288,52 @@ the sharp pilot's losses are its own heuristic aim, not the rules: the honest fi
 models power, not a harsher night. The next real lever for a human hand is **intrusion cadence**:
 missed intrusions are already the largest single cause of sloppy deaths (`on_air 36`), and they are
 also what a lag-limited player can genuinely fail under pressure.
+
+
+## 10. Survival is the floor, the grade is the score (2026-12-16, end of night)
+
+The last thing tried for tension was the one named at the end of section 9: **intrusion cadence**.
+The clock now tightens toward dawn (`INTRUSION_DAWN = 0.35` — worst-case gap between static events
+falls from about 20 s to about 13 s), with windows deliberately unchanged so a slow hand is never
+asked for a faster reaction than it was given, and presses deliberately bypassing the cut cooldown
+so a tight schedule is pressure rather than an impossible input.
+
+Measured: it changed almost nothing. Sharp 100% → 100%, human 98% → 94% → 98% → 96% across settings
+from 0 to 0.65. The reason is a rule worth keeping in mind: **resolving an intrusion halves heat**.
+More intrusions means more answered intrusions, and answered intrusions cool the station, so a
+tighter cadence pays for itself against scrutiny. The lever is real for texture — the night does
+feel busier toward dawn — and it is not a difficulty lever. It ships at 0.35 for the texture.
+
+### So the score moved instead
+
+Survival saturates by design now: a careful hand and a lagging hand both finish most nights, which
+is what fairness looks like. A game whose only outcome is survive/die therefore has no skill signal
+left, and the honest place to put one is a grade.
+
+Every night now records how much slipped — warnings, and missed static — and grades it:
+
+| grade | rule | line on the dawn screen |
+| --- | --- | --- |
+| S | nothing slipped | A clean broadcast. Nothing slipped, nobody looked. |
+| A | one slip | One wobble, covered in time. |
+| B | two slips | The picture held. Mostly. |
+| C | three slips | You were on air. That was about it. |
+| D | four or more, still on air at dawn | Dawn, by luck rather than by hand. |
+| F | the night took the station | — |
+
+Measured across 48 nights per pilot: **sharp S:22 A:12 B:14 · human S:13 A:22 B:11 C:1 F:1 ·
+sloppy A:1 C:4 D:1 F:42.** The ladder is ordered, and it is ordered by something survival could
+not see.
+
+A geometry-based grade was tried first — hold the number near the middle of the window, score the
+distance from the edges — and abandoned: a pilot that aims low on purpose, which is the correct
+strategy once the top of the dial is watched, scores badly on any "distance from the centre"
+measure. Sharp and human both landed in the same two buckets. The grade counts events.
+
+### Where this leaves the balance
+
+- The band, the staircase, scrutiny and the schedule are set where fairness holds: 100% / 98% / 13%.
+- Tension for a lag-limited hand is not available from the rules without making the night unfair,
+  and that is measured rather than assumed (sections 9 and 10).
+- The player-facing goal is now unambiguous: a clean night. "You survived" is the floor; "nothing
+  slipped" is the score, and the dawn screen says which one you got.

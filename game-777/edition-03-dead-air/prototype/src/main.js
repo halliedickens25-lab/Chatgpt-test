@@ -338,12 +338,21 @@ function drawOverlay() {
     align: 'center',
   });
   text(ctx, r.verdict, W / 2, 124, { size: 9, color: PAL.white, align: 'center' });
-  text(ctx, `peak viewers ${r.viewers}%   ·   intrusions missed ${r.failures}`, W / 2, 142, {
-    size: 7,
-    color: PAL.grey,
+  // The grade is the score. Surviving is the floor; holding the window is the job.
+  text(ctx, r.grade, W / 2, 150, {
+    size: 18,
+    color: won ? PAL.phosphor : PAL.warn,
     align: 'center',
   });
-  text(ctx, 'PRESS R TO WORK THE NIGHT AGAIN', W / 2, 176, {
+  text(ctx, r.gradeLine, W / 2, 166, { size: 7, color: PAL.grey, align: 'center' });
+  text(
+    ctx,
+    `static missed ${r.failures}   ·   warnings ${r.warnings}   ·   in band ${r.inBand}%`,
+    W / 2,
+    180,
+    { size: 7, color: PAL.grey, align: 'center' }
+  );
+  text(ctx, 'PRESS R TO WORK THE NIGHT AGAIN', W / 2, 198, {
     size: 9,
     color: PAL.amber,
     align: 'center',

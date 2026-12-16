@@ -12,6 +12,7 @@ import {
   NIGHT_MS,
   BAND,
   bandAt,
+  report,
 } from '../prototype/src/station.js';
 import { SEGMENTS, VISIBLE_SEGMENTS, segmentTarget, isActive } from '../prototype/src/audience.js';
 import { advance } from '../prototype/src/programs.js';
@@ -130,6 +131,32 @@ test('a competent operator survives to dawn', () => {
   const state = createNight({ seed: 'test' });
   run(state, NIGHT_MS + 2000, (s) => autopilot(s));
   assert.equal(state.mode, 'WON', `died at ${clockString(state)} / ${state.reason}`);
+});
+
+test('the grade separates operators that survival cannot', () => {
+  // Survival saturates: once both edges are survivable, a careful hand and a
+  // lagging hand both finish most nights. The grade is the score — how much
+  // slipped — and it has to order the two, or the game has no skill signal left.
+  const rank = { S: 5, A: 4, B: 3, C: 2, D: 1, F: 0 };
+  const play = (params, seed) => {
+    const state = createNight({ seed });
+    const fly = makePilot(params, seed);
+    for (let t = 0; t < NIGHT_MS && state.mode === 'ON_AIR'; t += FRAME) {
+      fly(state);
+      tick(state, FRAME);
+    }
+    return rank[report(state).grade];
+  };
+  const sharp = { reaction: 200, noise: 0, fumble: 0 };
+  const sloppy = { reaction: 1000, noise: 0.11, fumble: 0.3 };
+  const seeds = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'];
+  const sum = (params) => seeds.reduce((a, sd) => a + play(params, sd), 0) / seeds.length;
+  const sharpScore = sum(sharp);
+  const sloppyScore = sum(sloppy);
+  assert.ok(
+    sharpScore > sloppyScore + 1,
+    `grades did not separate the operators: sharp ${sharpScore.toFixed(2)} vs sloppy ${sloppyScore.toFixed(2)}`
+  );
 });
 
 test('the night is survivable across many seeds', () => {
