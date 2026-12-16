@@ -1,6 +1,15 @@
 // ASHBELL — edition 05 — canvas shell around src/game.js.
 // Touch first: drag anywhere to walk (one thumb). Keyboard second.
-import { createGame, start, step, TILE, COLS, ROWS, MAP } from './game.js';
+import {
+  createGame,
+  start,
+  step,
+  TILE,
+  COLS,
+  ROWS,
+  MAP,
+  WICK_MAX,
+} from './game.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -125,14 +134,16 @@ function render() {
     }
   }
 
-  // Lantern pool (flat 2D light under the sprites).
+  // Lantern pool (flat 2D light under the sprites). The pool shrinks with
+  // the wick — the clock is legible without reading anything.
   const px = game.player.x;
   const py = game.player.y;
-  const g = ctx.createRadialGradient(px, py, 4, px, py, 52);
+  const r = 24 + 28 * Math.max(0, game.wick / WICK_MAX);
+  const g = ctx.createRadialGradient(px, py, 4, px, py, r);
   g.addColorStop(0, 'rgba(255, 223, 158, 0.20)');
   g.addColorStop(1, 'rgba(255, 223, 158, 0)');
   ctx.fillStyle = g;
-  ctx.fillRect(px - 52, py - 52, 104, 104);
+  ctx.fillRect(px - r, py - r, r * 2, r * 2);
 
   // Player: lantern-bearer.
   const bx = Math.round(px) - 3;
@@ -150,6 +161,17 @@ function render() {
   ctx.fillStyle = P.eye;
   ctx.fillRect(hx + 1, hy + 2, 2, 2);
   ctx.fillRect(hx + 5, hy + 2, 2, 2);
+
+  // Wick meter (the clock) and vault counter.
+  ctx.fillStyle = 'rgba(232, 226, 212, 0.18)';
+  ctx.fillRect(4, 4, 44, 4);
+  ctx.fillStyle = game.wick / WICK_MAX < 0.25 ? P.eye : P.lantern;
+  ctx.fillRect(4, 4, Math.round((44 * Math.max(0, game.wick)) / WICK_MAX), 4);
+  ctx.fillStyle = P.text;
+  ctx.font = '8px monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`vault ${game.depth + 1}`, W - 4, 3);
 
   // Virtual stick indicator.
   if (stick.active) {
@@ -171,10 +193,24 @@ function render() {
     ctx.textBaseline = 'middle';
     const lines =
       game.state === 'title'
-        ? ['ASHBELL  ·  VAULT 0', 'drag to walk', 'avoid the Hollow · reach the door', 'tap to begin']
+        ? [
+            'ASHBELL',
+            'drag to walk · walking burns wick',
+            'reach the door before the light dies',
+            'tap to begin',
+          ]
         : game.state === 'taken'
-          ? ['TAKEN', 'the Hollow took its tithe', 'tap to try again']
-          : ['THE DOOR OPENS', 'the city asks its price', 'tap to walk again'];
+          ? [
+              'TAKEN',
+              game.lastCause === 'dark' ? 'the light went out' : 'the Hollow has you',
+              `vault ${game.depth + 1} — tap to try again`,
+            ]
+          : [
+              'THE DOOR OPENS',
+              game.tithe ? 'the Hollow took its tithe' : 'the payout is yours',
+              `vault ${game.depth + 1} cleared`,
+              'tap to descend',
+            ];
     const y0 = H / 2 - (lines.length - 1) * 8;
     lines.forEach((line, i) => {
       ctx.font = i === 0 ? 'bold 11px monospace' : '9px monospace';
