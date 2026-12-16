@@ -4,10 +4,10 @@
 
 ## 1. Snapshot
 
-- **Status:** Session 5 complete — **full playable start-to-ending path shipped (`chamber-00` → `03` → `Depth 05: THE BELL-WELL`)** with diegetic **Clerk's Ledger** victory receipt, static epitaph table, optional mute-default Web Audio foley (`prototype/src/audio.js`), and endless `DELVE ON` mode (`28/28` tests pass, sweep v0.2.1 `HOLDS`).
+- **Status:** Session 6 complete — full `1/5` → `Depth 05: THE BELL-WELL` playable run, **5/5 named nodes**, `320px` responsive polish + reduced-motion micro-shake/rim-flash + underlined chalk contrast, Clerk's Ledger victory receipt, optional mute-default Web Audio foley, and static DOM/import/offline-first wiring audit (**`31/31` tests pass**, sweep v0.2.1 `HOLDS`).
 - **Branch / PR:** `arena/40800da3-chatgpt-test` (**PR #6 open**, targeting `main`).
 - **GitHub Actions sweep:** `Edition 04 — BRINE BELL sweep` (ID `456160223`) is **`active`** on `main` (`17 */3 * * *`). Note: manual `workflow_dispatch` via this session's App token returns HTTP 403 (`actions:write` absent); scheduled runs trigger automatically on `main`.
-- **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — verified live in Sessions 2–4 (`5` beats at `2026-12-16 07:20:00 UTC`).
+- **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — **`6` beats** verified as of **`2026-12-16 07:30:00 UTC`**.
 - **Sweep verdict (local, 100 chambers, v0.2.1):** `HOLDS`
   - `sharp`: **`100%`** (`14.07` avg steps)
   - `cautious`: **`68%`** (`17.72` avg steps)
@@ -20,7 +20,7 @@
 
 ## 2. Definition of done & kill criteria
 
-- **Done:** One complete playable path from chamber 00 to an ending on mobile portrait in a browser (**built** — `1/5` to `WELL`), with a store page draft (`STORE-DRAFT.md`, **built**), all tests green (`28/28`, **built**), and a stranger able to finish without explanation (**pending `T-05` human playtest**).
+- **Done:** One complete playable path from chamber 00 to an ending on mobile portrait in a browser (**built** — `1/5` to `WELL`), with a store page draft (`STORE-DRAFT.md`, **built**), all tests green (`31/31`, **built**), and a stranger able to finish without explanation (**pending `T-05` human playtest**).
 - **Kill criteria:**
   - If the dry/brine/wet-boots core loop stops feeling tense after **2 weeks** (by 2026-12-30), replace the spine instead of piling lore on top.
   - If 10 early playtesters cannot state what they were trying to do without prompting, rewrite the verbs/signifiers.
@@ -32,13 +32,12 @@
 - **Session 2:** Constraints locked; clock verified; seed `43` fixed (`sharp = 100%`); wet boots + pure persistent `chalk`/`deathAt`; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
 - **Session 3:** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES` modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `100% / 68% / 27%`). PR #2 merged (`2d184b4`).
 - **Session 4:** Node #5 *The Toll of the Dry Boot*, push-your-luck `Salt` descent + `BANK SALT`, `EDGES x/5`, `sweep.js` v0.2.0 (`retryCheck: 72%`, `carriedSaltCheck: 73%`), `economy.test.js` 250-run audit, `STORE-DRAFT.md` (`25/25`, `HOLDS`), PR #6 opened.
-- **Session 5 (`T-08`, 2026-12-16):**
-  - Added symmetrical finale chamber **`THE BELL-WELL`** (`buildEndingRoom()` in `prototype/src/room.js`) with hanging brass Brine Bell centerpiece + flat brass wall lighting shift once rung (`prototype/src/art.js`).
-  - Added `prototype/src/ending.js` (`ENDING_SEED = 4`, `BELL_BONUS_SALT = 2`, `formatDepthLabel`, static `selectEpitaph`).
-  - Added **Clerk's Ledger** diegetic victory receipt modal (`#victory-modal` in `index.html` & `main.js`) with `NEW RUN` vs endless `DELVE ON`, run stats (`steps`, `splashes`, `deaths`, `saltBanked`, `teethTotal`, `edges`, `completions`), and auto-banked victory Salt.
-  - Added optional **mute-default** Web Audio foley (`prototype/src/audio.js`, header `×`/`♫` chip; zero external files, zero sound required).
-  - Upgraded `scripts/sweep.js` to v0.2.1 (`endingCheck`: `solvable: true`, `15` steps, `3` splashes); added `tests/ending.test.js` and updated `tests/sweep.test.js` (**`28/28` pass**).
-  - Added `silentStep: false` shape consistency on all `lastEvent` objects in `prototype/src/game.js`.
+- **Session 5 (`T-08`, 2026-12-16):** Depth 05 `THE BELL-WELL` (`buildEndingRoom()`), Clerk's Ledger receipt (`ending.js`, `#victory-modal`), brass Bell lighting shift, mute-default Web Audio foley (`audio.js`), `sweep.js` v0.2.1 (`endingCheck`), `tests/ending.test.js` (`28/28`, `HOLDS`), clock beat #6 (`07:30 UTC`).
+- **Session 6 (2026-12-16):**
+  - Tightened `320px`–`360px` mobile header/D-pad breakpoint in `prototype/index.html` to guarantee one-line header without clipping.
+  - Added silent-first tactile feel: CSS micro-shake (`prefers-reduced-motion` aware) + brass/rust rim flash on splashes, named edge decisions, bell rings, and catches; underlined chalk ticks (`art.js`) for bright-sunlight legibility.
+  - Added `tests/wiring.test.js`: verifies 100% of `main.js` `getElementById` calls exist in `index.html`, all ES imports resolve, zero external network calls/URLs in `prototype/`, and pure sim modules stay DOM/storage-free (**`31/31` pass**).
+  - Updated `PLAYTEST.md` and `STORE-DRAFT.md` to match the shipped `1/5 → WELL` build. Fixed `PROGRESS.md` beat count (`5` → `6`).
 
 ## 4. Next up (in order)
 
@@ -76,4 +75,5 @@
 - **2026-12-16 (Session 2):** Constraints locked; clock verified; seed 43 fixed; wet boots + chalk/cairn; Node #1 (`16/16`, `100% / 59% / 20%`).
 - **2026-12-16 (Session 3):** Nodes #2–#4, `EDGES x/4`, `PLAYTEST.md`, sweep counters (`22/22`, `100% / 68% / 27%`). PR #2 merged (`2d184b4`).
 - **2026-12-16 (Session 4):** Node #5, push-your-luck `Salt` descent + `BANK`, `sweep.js` v0.2.0, `economy.test.js`, `STORE-DRAFT.md` (`25/25`, `HOLDS`), PR #6 opened.
-- **2026-12-16 (Session 5):** Depth 05 `THE BELL-WELL`, Clerk's Ledger victory receipt, mute-default Web Audio foley, `sweep.js` v0.2.1 (`endingCheck`), `tests/ending.test.js` (`28/28`, `HOLDS`).
+- **2026-12-16 (Session 5):** Depth 05 `THE BELL-WELL`, Clerk's Ledger victory receipt, mute-default Web Audio foley, `sweep.js` v0.2.1 (`endingCheck`), `tests/ending.test.js` (`28/28`, `HOLDS`), clock verified at `6` beats (`07:30 UTC`).
+- **2026-12-16 (Session 6):** `320px` header polish, silent micro-shake + brass/rust rim flash (`prefers-reduced-motion` aware), underlined chalk contrast, `tests/wiring.test.js` (DOM/import/offline/purity audit, `31/31` pass), `PLAYTEST.md` & `STORE-DRAFT.md` updated.

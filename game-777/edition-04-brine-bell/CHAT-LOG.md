@@ -64,3 +64,12 @@
   - Brass wall lighting shift once the Bell is rung (`prototype/src/art.js`) + `silentStep: false` shape consistency in `prototype/src/game.js`.
   - Optional mute-default Web Audio foley (`prototype/src/audio.js`, header `×`/`♫` toggle).
   - `scripts/sweep.js` v0.2.1 (`endingCheck`: `solvable: true`, `15` steps, `3` splashes) + `tests/ending.test.js`. **`28/28` tests pass**; verdict `HOLDS`.
+
+## 2026-12-16 — Session 6 (`320px` polish + silent game-feel + DOM/offline audit)
+
+- **Delivered:**
+  - `@media (max-width: 360px)` single-line header/D-pad layout in `prototype/index.html`.
+  - Tactile silent-first feedback: `140ms` CSS micro-shake (`prefers-reduced-motion` respected) + brass/rust border flash on `.stage` in `index.html` & `main.js`.
+  - Underlined chalk ticks (`PALETTE.saltDot`) in `prototype/src/art.js` for bright-screen contrast.
+  - `tests/wiring.test.js`: asserts all `main.js` `getElementById` bindings match `index.html`, all ES imports resolve, zero external URLs/network APIs exist in `prototype/`, and pure sim modules stay DOM/storage-free (**`31/31` pass**).
+  - Updated `PLAYTEST.md`, `STORE-DRAFT.md`, `PROGRESS.md` (fixed beat drift `5` → `6` at `07:30 UTC`), and `README.md`.

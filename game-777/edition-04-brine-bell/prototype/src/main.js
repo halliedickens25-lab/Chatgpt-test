@@ -22,6 +22,7 @@ import { toggleSound, playStep } from './audio.js';
 const STORAGE_KEY = 'brine-bell-ed04-memory-v1';
 
 const canvas = document.getElementById('game-canvas');
+const stageEl = canvas.closest('.stage');
 const ctx = canvas.getContext('2d');
 const roomBadge = document.getElementById('hud-room');
 const stepBadge = document.getElementById('hud-steps');
@@ -265,6 +266,24 @@ function syncHud() {
   }
 }
 
+function flashStage(kind) {
+  if (!stageEl) return;
+  if (kind === 'shake' || kind === 'caught') {
+    stageEl.classList.remove('is-shaking');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('is-shaking');
+    setTimeout(() => stageEl.classList.remove('is-shaking'), 160);
+  }
+  if (kind === 'node' || kind === 'bell') {
+    stageEl.classList.add('is-node-flash');
+    setTimeout(() => stageEl.classList.remove('is-node-flash'), 420);
+  }
+  if (kind === 'caught') {
+    stageEl.classList.add('is-caught-flash');
+    setTimeout(() => stageEl.classList.remove('is-caught-flash'), 420);
+  }
+}
+
 function handleMove(dir) {
   if (state.status !== 'playing' || !nodesModal.hidden || !victoryModal.hidden) return;
   const result = stepPlayer(state, dir);
@@ -276,6 +295,17 @@ function handleMove(dir) {
   const bellNow = Boolean(
     state.room.isEnding && (state.lastEvent.pulledPin || state.status === 'cleared')
   );
+  if (state.status === 'caught') {
+    flashStage('caught');
+  } else if (state.lastEvent.nodeId) {
+    flashStage('node');
+    flashStage('shake');
+  } else if (bellNow) {
+    flashStage('bell');
+    flashStage('shake');
+  } else if (state.lastEvent.splashed) {
+    flashStage('shake');
+  }
   playStep({
     splashed: state.lastEvent.splashed,
     wetStep: state.lastEvent.wetStep,

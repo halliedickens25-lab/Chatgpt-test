@@ -52,6 +52,9 @@ function drawSalt(ctx, ox, oy, x, y, visited, damp, chalked) {
 
   // Persistent chalk marks from an earlier run ("the maze remembers")
   if (chalked) {
+    px(ctx, ox, oy, 3, 13, 2, 1, PALETTE.saltDot);
+    px(ctx, ox, oy, 6, 10, 2, 1, PALETTE.saltDot);
+    px(ctx, ox, oy, 9, 7, 2, 1, PALETTE.saltDot);
     px(ctx, ox, oy, 3, 12, 2, 1, PALETTE.foam);
     px(ctx, ox, oy, 6, 9, 2, 1, PALETTE.foam);
     px(ctx, ox, oy, 9, 6, 2, 1, PALETTE.foam);
