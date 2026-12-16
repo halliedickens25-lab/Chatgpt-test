@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#08070c" />
+    <title>GAME 777 — The Sevenfold Maze (prototype)</title>
+    <style>
+      :root {
+        --ink: #08070c;
+        --bone: #e9e3d3;
+        --brass: #c9a227;
+        --echo: #57c8c8;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--ink);
+        color: var(--bone);
+        overflow: hidden;
+        overscroll-behavior: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        touch-action: none;
+      }
+      #shell {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        background: #08070c;
+        border: 1px solid #241f2f;
+        box-shadow: 0 0 40px #000 inset;
+      }
+      /* Touch controls: real DOM targets, so they are big enough to hit. */
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(3, 56px);
+        grid-template-rows: repeat(3, 56px);
+        gap: 6px;
+        opacity: 0.92;
+      }
+      #pad button {
+        background: #14111c;
+        color: var(--bone);
+        border: 1px solid #2a2437;
+        border-radius: 8px;
+        font-size: 18px;
+        font-family: inherit;
+        touch-action: none;
+        user-select: none;
+      }
+      #pad button:active {
+        background: #241f33;
+        border-color: var(--brass);
+        color: var(--brass);
+      }
+      #pad .spacer {
+        visibility: hidden;
+      }
+      #pad #hint {
+        font-size: 11px;
+        color: var(--echo);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        #pad {
+          display: none;
+        }
+      }
+      #foot {
+        font-size: 11px;
+        color: #5c5470;
+        text-align: center;
+        padding: 0 12px;
+        line-height: 1.5;
+      }
+      #foot a {
+        color: var(--echo);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shell">
+      <canvas id="game" width="360" height="288" aria-label="GAME 777 prototype"></canvas>
+
+      <div id="pad" aria-label="Touch controls">
+        <span class="spacer"></span>
+        <button data-dir="up" aria-label="Move up">▲</button>
+        <span class="spacer"></span>
+        <button data-dir="left" aria-label="Move left">◀</button>
+        <button id="hint" aria-label="Hint">HINT</button>
+        <button data-dir="right" aria-label="Move right">▶</button>
+        <span class="spacer"></span>
+        <button data-dir="down" aria-label="Move down">▼</button>
+        <span class="spacer"></span>
+      </div>
+
+      <div id="foot">
+        WASD / arrows to move · R restart · H hint · swipe on the maze · seed in the URL
+        (<a href="?seed=777-ember">try one</a>)
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

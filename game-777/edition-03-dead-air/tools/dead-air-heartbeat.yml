@@ -1,0 +1,131 @@
+# DEAD AIR — GitHub Actions heartbeat
+#
+# THIS FILE IS A TEMPLATE. It lives inside the edition because the game does not
+# yet have a repository on GitHub (repository creation is blocked for the
+# credential this session holds — see PROGRESS.md §5).
+#
+# WHEN THE REPOSITORY EXISTS it must be moved to the repository root:
+#
+#     .github/workflows/dead-air-heartbeat.yml
+#
+# That location is not a style choice. GitHub reads workflows only from the
+# repository root, and scheduled workflows run only on the DEFAULT BRANCH. A
+# schedule parked on a side branch never fires.
+#
+# WHAT IT DOES, every ten minutes, on GitHub's machines:
+#   1. checks out the game and runs its test suite;
+#   2. on failure, opens one rolling issue titled "DEAD AIR — heartbeat" if it
+#      does not exist, and comments the failing seed/assertion on it. That is a
+#      real push notification on a phone, and it means a regression gets caught
+#      while nobody is awake;
+#   3. once a day, when green, leaves a one-line health note on that same issue,
+#      so the issue doubles as a dated record of the game's state.
+#
+# It deliberately does NOT commit on every run: a ten-minute cron that commits
+# would write 144 commits a day and trigger a build for each one.
+#
+# LIMITS, honestly:
+#   - scheduled workflows are best-effort; under load a ten-minute schedule can
+#     slip to twenty or forty minutes. Fine for a heartbeat, useless as a clock;
+#   - GitHub disables schedules after 60 days without repository activity. The
+#     trigger dies when the project does, which is arguably correct;
+#   - free on public repositories, billed to the repository owner on private
+#     ones (a run of this size is well under a minute).
+
+name: DEAD AIR heartbeat
+
+on:
+  schedule:
+    # Every ten minutes. GitHub's minimum interval; expect slippage.
+    - cron: '*/10 * * * *'
+  # Manual trigger, so the clock can be poked on demand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Never stack runs up behind a slow one.
+concurrency:
+  group: dead-air-heartbeat
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: edition-03-dead-air
+
+jobs:
+  heartbeat:
+    name: Run the night
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test
+        id: tests
+        continue-on-error: true
+        run: npm test
+
+      - name: Report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.tests.outcome }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          TITLE="DEAD AIR — heartbeat"
+
+          # Find the rolling issue, if it exists. An empty result is not an error.
+          NUMBER="$(gh issue list --repo "$REPO" --state open --limit 50 \
+                      --json number,title \
+                      --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
+
+          if [ -z "$NUMBER" ]; then
+            gh issue create --repo "$REPO" --title "$TITLE" --body \
+          "Rolling record for the scheduled heartbeat of DEAD AIR.
+
+          Every ten minutes GitHub runs the test suite. A red note means something
+          broke while nobody was watching; a green note arrives once a day to show
+          the clock is still ticking. Schedules stop by themselves after sixty days
+          of repository inactivity.
+
+          To silence this: disable the workflow \`dead-air-heartbeat\` in the Actions tab
+          or close this issue — the workflow recreates it only when it needs to report."
+            NUMBER="$(gh issue list --repo "$REPO" --state open --limit 50 \
+                        --json number,title \
+                        --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
+          fi
+
+          if [ -z "$NUMBER" ]; then
+            echo "::warning::Could not create or find the heartbeat issue; reporting to the log only."
+            echo "Tests: $OUTCOME ($SHA)"
+            [ "$OUTCOME" = "success" ] || exit 1
+            exit 0
+          fi
+
+          if [ "$OUTCOME" != "success" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body \
+          "**Tests failed.** Commit \`${SHA:0:7}\` — [run log]($RUN_URL).
+
+          The night model has stopped behaving. Nothing was changed by this workflow;
+          it only reports. Whoever reads this next: \`npm test\` in
+          \`edition-03-dead-air\` reproduces it, and \`PROGRESS.md\` §4 is where to pick up."
+            echo "::error::Tests failed at $SHA"
+            exit 1
+          fi
+
+          # Green: one line a day, at the 09:00 UTC run, to prove the clock lives.
+          if [ "$(date -u +%H)" = "09" ]; then
+            gh issue comment "$NUMBER" --repo "$REPO" --body \
+          "Green — 27/27 at $(date -u +%FT%TZ). Commit \`${SHA:0:7}\`."
+          fi

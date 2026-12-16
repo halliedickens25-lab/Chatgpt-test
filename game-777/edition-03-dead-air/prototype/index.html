@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a0908" />
+    <title>DEAD AIR — edition 03 prototype</title>
+    <style>
+      :root {
+        --room: #0a0908;
+        --phosphor: #8ce0a8;
+        --amber: #e0b352;
+        --warn: #e0684b;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: radial-gradient(circle at 50% 30%, #16120f 0%, var(--room) 70%);
+        color: var(--phosphor);
+        overflow: hidden;
+        overscroll-behavior: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        touch-action: none;
+      }
+      #shell {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        background: #05070a;
+        border: 6px solid #1a1714;
+        border-radius: 8px;
+        box-shadow: 0 0 0 2px #2b2521, 0 18px 50px #000;
+      }
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        width: min(420px, 96vw);
+      }
+      #pad button {
+        font-family: inherit;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        padding: 14px 4px;
+        color: var(--phosphor);
+        background: #14110e;
+        border: 1px solid #2c2620;
+        border-radius: 6px;
+        touch-action: none;
+        user-select: none;
+      }
+      #pad button.on {
+        background: #26301f;
+        border-color: var(--phosphor);
+      }
+      #pad #cut {
+        grid-column: span 2;
+        color: var(--warn);
+        border-color: #4a2a20;
+        font-weight: bold;
+      }
+      #pad #boost {
+        grid-column: span 2;
+        color: var(--amber);
+        border-color: #4a3c20;
+      }
+      #hint {
+        font-size: 10px;
+        color: #6b6b62;
+        text-align: center;
+        padding: 0 10px;
+        line-height: 1.6;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        #pad {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shell">
+      <canvas id="game" width="368" height="300" aria-label="DEAD AIR prototype"></canvas>
+
+      <div id="pad">
+        <button data-ch="0">CH 1</button>
+        <button data-ch="1">CH 2</button>
+        <button data-ch="2">CH 3</button>
+        <button id="boost">BOOST</button>
+        <button id="cut">CUT TO TEST PATTERN</button>
+        <button id="restart">RESET</button>
+      </div>
+
+      <div id="hint">
+        1 / 2 / 3 switch channel · hold B or ↑ to boost · space to cut · R restart
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

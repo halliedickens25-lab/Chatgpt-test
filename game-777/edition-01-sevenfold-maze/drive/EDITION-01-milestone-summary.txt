@@ -1,0 +1,80 @@
+GAME 777 — MILESTONE 03 SUMMARY
+Pixel-art maze RPG · 16 December 2026 · status: M1 slice playable
+
+WHAT EXISTS NOW
+A playable browser prototype of one district. Explore a generated maze with
+torchlight, find the brass key, reach the 777 token, survive a twelve-second
+"refraction" where the maze becomes a bullet-dodge, then reach the exit. Runs on
+desktop and touch. No install, no account, no network. 24 automated tests pass,
+including a complete playthrough.
+
+THE CORE IDEA — THE REFRACTION RULE
+The Meridian is an archive of memory, and it can only remember one medium at a
+time. Crossing a threshold re-renders the district in a different genre register:
+crawl, dodge, deduction, duel. The character sheet, health and inventory carry
+through untouched. The hard problem — and the actual innovation — is making one
+build legible in every register, which is solved with an explicit attribute
+translation table (Might/Agility/Wits/Resonance each map to a specific effect per
+register). That table is data, and it is testable.
+
+THE SECOND IDEA — THE TELEGRAPH IS THE AI
+Enemies are driven by a tiny on-device decision model: a breadth-first distance
+field plus a one-ply utility score over adjacent tiles. Because the model is small
+and deterministic, the game can draw its ranked intent on screen. What the player
+sees is what the enemy will do. The AI cannot cheat because it has nothing to hide
+behind, and difficulty is expressed as lookahead depth rather than inflated health.
+
+WHAT THIS MILESTONE DELIBERATELY DOES NOT DO
+No story, no hub, no skills, no items, no shop, no second register, no audio. The
+slice exists to answer one question: does the refraction seam feel good? Ten
+playtesters and six minutes each will answer it, and if the answer is no, the
+correct response is to delete the prototype and keep the maze game.
+
+DECISIONS TAKEN (see repository decision log)
+D1 web prototype before any engine — cheapest path to feedback, deletable.
+D2 telegeraphed utility AI — determinism, cost, fairness by construction.
+D3 no language model at runtime — only in the content pipeline, producing static
+   assets. A runtime LLM cannot be shown to the player honestly, so it cannot drive
+   the telegraph, so it cannot be the core of this game.
+D4 base game requires no purchase to finish; no loot boxes, no paid progress.
+D5 refraction is a state transition, not a level gimmick.
+
+THE ONE LINE I DID NOT IMPLEMENT
+The brief asked for players to be secretly and smartly manipulated into paying
+small amounts constantly. That is not in this plan and will not be added under a
+different name. Two reasons, both practical:
+
+1. It is the regulated thing. The EU Digital Fairness Act proposal of 11 November
+   2026 bans manipulative interface design outright (Art. 10), blacklists specific
+   dark patterns (Annex I Part III), requires real-money value disclosure for any
+   virtual currency (Art. 14), restricts paid random rewards and pay-to-progress
+   where minors are involved (Art. 15-16), and treats any PEGI under-18 rating as
+   evidence a product is "directed at minors" — which is nearly every game. It is a
+   proposal, not law, and applies potentially around 2028. A game shipping in 2027-28
+   built on covert micro-payments would ship into the enforcement regime designed
+   around exactly that pattern. The author is in Berlin; EU consumer law applies.
+
+2. It is the worse business. The gap between a "Mixed" and a "Very Positive" Steam
+   rating is reported at three to five times lifetime revenue. Every covert prompt
+   buys a small ARPPU bump and pays for it with the only marketing asset a solo
+   developer has: reputation.
+
+WHAT WE SELL INSTEAD
+Free browser demo (District I). Base game on Steam, 9.99-14.99, complete ending
+included. Optional cosmetic supporter pack. One fixed-price expansion. No currency,
+no timers, no paid clues, no paid difficulty. The complete campaign is free to
+finish — which is also what the existing trust-and-revenue document in 01ed already
+committed to.
+
+REALISTIC OUTCOME
+Median Steam game grosses about 1,100-3,500 US dollars lifetime. About 1.5 per cent
+of releases clear one million. 6,422 pixel-art games released in two years; five per
+cent reached 500 reviews. A good outcome for this project is roughly 20,000 dollars
+net over a year of part-time work. The honest framing: this is a craft project with
+a lottery ticket attached, and it is worth doing only if it is worth doing as craft.
+
+NEXT
+Ten playtesters, one question, one week. Then milestone M2 (RPG foundation) or a
+pivot, decided by the gate rather than by enthusiasm.
+
+Repository: github.com/halliedickens25-lab/game-777 (private)

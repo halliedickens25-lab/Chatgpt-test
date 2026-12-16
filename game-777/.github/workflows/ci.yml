@@ -1,0 +1,70 @@
+# CI for edition 03 (DEAD AIR) ONLY.
+#
+# GitHub requires workflow files to live at the repository root; that is the only
+# reason this file is not inside edition-03-dead-air/. It runs nothing but this
+# edition's tests and guards this edition's rules modules.
+
+name: CI (edition 03)
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: edition-03-dead-air
+
+jobs:
+  test:
+    name: dead air tests (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # Zero dependencies by design. If a lockfile ever appears, switch to `npm ci`
+      # and justify the dependency in the PR.
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else echo "no lockfile — nothing to install"; fi
+
+      - name: Syntax check
+        run: |
+          for f in $(find . -name '*.js'); do node --check "$f"; done
+
+      - name: Tests (includes the balance invariants)
+        run: npm test
+
+  determinism:
+    name: determinism guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Rules modules must be reproducible from a seed. main.js/art.js may use the
+      # clock; these three may not. See AGENTS.md section 1.
+      - name: No wall-clock or Math.random in rules modules
+        run: |
+          set +e
+          files="edition-03-dead-air/prototype/src/station.js edition-03-dead-air/prototype/src/audience.js edition-03-dead-air/prototype/src/programs.js"
+          hits=$(grep -n -E 'Math\.random\(|Date\.now\(|performance\.now\(' $files)
+          if [ -n "$hits" ]; then
+            echo "::error::Non-deterministic source found in game logic:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "determinism guard passed"

@@ -1,0 +1,102 @@
+# DEAD AIR — night sweep
+#
+# Lives at the repository root because GitHub reads workflows only from there.
+# It drives exactly one thing: the DEAD AIR edition under
+# game-777/edition-03-dead-air. It knows nothing about any other edition and
+# must never be widened to cover one.
+#
+# WHAT THIS IS
+#   The part of the loop that does work without a human in it. Every three hours
+#   GitHub boots the real night model, plays 144 nights across three pilot skill
+#   levels, and commits a compact summary of the result. If the balance has
+#   given way, the summary says so in the file — quietly.
+#
+# WHAT THIS IS NOT
+#   A notification system. It will never email you, never open an issue and
+#   never fail a build over balance. It writes a file and shuts up. That is
+#   deliberate: you asked not to be bothered, and a cron that pings you is just
+#   a nag with better infrastructure.
+#
+#   The agent reads the file when it next wakes. That is the whole handoff.
+#
+# HOW TO TURN IT OFF
+#   Actions tab -> "DEAD AIR — night sweep" -> "..." -> Disable workflow.
+#   Nothing else in the repository depends on it.
+
+name: DEAD AIR — night sweep
+
+on:
+  schedule:
+    # Every three hours. A sweep takes seconds; this is about history, not speed.
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write # to commit the summary
+  actions: read
+
+concurrency:
+  group: dead-air-night-sweep
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: game-777/edition-03-dead-air
+
+jobs:
+  sweep:
+    name: Play 144 nights
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Tests first
+        run: npm test
+
+      - name: Sweep
+        # Nightly runs must never break the build: a broken balance is data,
+        # not a build failure. Record it and move on.
+        continue-on-error: true
+        run: node scripts/night-sweep.js
+
+      - name: Write the summary that gets committed
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          node -e '
+            const fs = require("node:fs");
+            const r = JSON.parse(fs.readFileSync("reports/night-sweep.json", "utf8"));
+            const summary = {
+              generatedBy: r.generatedBy,
+              version: r.version,
+              nights: r.totalNights,
+              verdict: r.verdict,
+              problems: r.problems,
+              byPilot: r.byPilot,
+              when: process.env.GITHUB_RUN_ID
+                ? "run " + process.env.GITHUB_RUN_ID
+                : "local",
+            };
+            fs.writeFileSync("reports/night-sweep-summary.json", JSON.stringify(summary, null, 2) + "\n");
+          '
+
+      - name: Commit the summary if it changed
+        run: |
+          set -euo pipefail
+          git config user.name  "dead-air-clock"
+          git config user.email "clock@users.noreply.github.com"
+          git add reports/night-sweep-summary.json
+          if git diff --cached --quiet; then
+            echo "No change in the balance. Nothing to commit."
+            exit 0
+          fi
+          # Deliberately plain: this commit is a data point, not a changelog entry.
+          git commit -m "Night sweep: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git push

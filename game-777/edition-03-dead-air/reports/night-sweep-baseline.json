@@ -1,0 +1,75 @@
+{
+  "generatedBy": "scripts/night-sweep.js",
+  "version": 1,
+  "nights": 144,
+  "verdict": "HOLDS",
+  "problems": [],
+  "byPilot": [
+    {
+      "pilot": "sharp",
+      "nights": 48,
+      "wins": 48,
+      "winRate": 1,
+      "expected": 0.95,
+      "avgInBand": 97.9,
+      "grades": {
+        "S": 22,
+        "A": 12,
+        "B": 14,
+        "C": 0,
+        "D": 0,
+        "F": 0
+      },
+      "reasons": {},
+      "earliestLoss": null
+    },
+    {
+      "pilot": "human",
+      "nights": 48,
+      "wins": 47,
+      "winRate": 0.979,
+      "expected": 0.7,
+      "avgInBand": 98,
+      "grades": {
+        "S": 13,
+        "A": 22,
+        "B": 11,
+        "C": 1,
+        "D": 0,
+        "F": 1
+      },
+      "reasons": {
+        "NOTICED": 1
+      },
+      "earliestLoss": {
+        "seed": "sweep-human-0035",
+        "atMs": 144896
+      }
+    },
+    {
+      "pilot": "sloppy",
+      "nights": 48,
+      "wins": 6,
+      "winRate": 0.125,
+      "expected": 0.15,
+      "avgInBand": 96.1,
+      "grades": {
+        "S": 0,
+        "A": 1,
+        "B": 0,
+        "C": 4,
+        "D": 1,
+        "F": 42
+      },
+      "reasons": {
+        "ON_AIR": 41,
+        "NOTICED": 1
+      },
+      "earliestLoss": {
+        "seed": "sweep-sloppy-0037",
+        "atMs": 45520
+      }
+    }
+  ],
+  "when": "baseline 2026-12-16 (staircase + grade)"
+}
