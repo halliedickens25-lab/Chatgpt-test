@@ -1,4 +1,4 @@
-import { EXIT, PATROL, ROOM, SIZE, createGame, mothPosition, step } from './game.js';
+import { EXIT, ROOM, SIZE, createGame, isSilverPane, mothPosition, step } from './game.js';
 
 const canvas = document.querySelector('#room');
 const ctx = canvas.getContext('2d');
@@ -19,11 +19,34 @@ const color = {
   moth: '#d6c7e7',
   mothShade: '#a99bc3',
   glass: '#83c4b5',
+  silver: '#b5e3dc',
+  silverDeep: '#426b6b',
 };
 
 function rect(x, y, w, h, fill) {
   ctx.fillStyle = fill;
   ctx.fillRect(x, y, w, h);
+}
+
+function drawSilverPane(px, py) {
+  // Flat, high-contrast diamond marks the tile whose directional input turns.
+  ctx.fillStyle = color.silverDeep;
+  ctx.beginPath();
+  ctx.moveTo(px + 16, py + 4);
+  ctx.lineTo(px + 28, py + 16);
+  ctx.lineTo(px + 16, py + 28);
+  ctx.lineTo(px + 4, py + 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = color.silver;
+  ctx.beginPath();
+  ctx.moveTo(px + 16, py + 8);
+  ctx.lineTo(px + 24, py + 16);
+  ctx.lineTo(px + 16, py + 24);
+  ctx.lineTo(px + 8, py + 16);
+  ctx.closePath();
+  ctx.fill();
+  rect(px + 14, py + 13, 4, 6, '#32464a');
 }
 
 function drawRoom() {
@@ -44,6 +67,7 @@ function drawRoom() {
           rect(px + 16, py + 10, 5, 3, color.leaf);
           rect(px + 21, py + 7, 5, 3, color.leaf);
         }
+        if (isSilverPane({ x, y })) drawSilverPane(px, py);
       }
     }
   }
@@ -58,6 +82,9 @@ function drawRoom() {
   const moth = mothPosition(game);
   drawMoth(moth.x * tile, moth.y * tile);
   drawCourier(game.player.x * tile, game.player.y * tile);
+  if (game.lastEvent === 'PAUSE_FOR_REFLECTION') {
+    rect(moth.x * tile + 14, moth.y * tile + 2, 4, 4, color.glow);
+  }
 }
 
 function drawCourier(px, py) {
@@ -83,10 +110,11 @@ function drawMoth(px, py) {
 function render() {
   drawRoom();
   turnsLabel.textContent = `STEP ${String(game.turns).padStart(2, '0')}`;
-  canvas.setAttribute('aria-label', `Fern Room. Step ${game.turns}. ${game.phase === 'playing' ? 'Reach the gold door.' : game.phase === 'won' ? 'You reached the door.' : 'The moth caught the lantern.'}`);
+  canvas.setAttribute('aria-label', `Fern Room. Step ${game.turns}. Silver panes turn directional inputs clockwise. If courier and moth are both on silver, the moth pauses to watch its reflection. ${game.phase === 'playing' ? 'Reach the gold door.' : game.phase === 'won' ? 'You reached the door.' : 'The moth caught the lantern.'}`);
   if (game.phase === 'caught') status.textContent = 'The moth touched your lantern. Try the room again.';
   else if (game.phase === 'won') status.textContent = 'The door gives way. First crossing complete.';
-  else status.textContent = 'Find the gold door. The moth walks its loop.';
+  else if (game.lastEvent === 'PAUSE_FOR_REFLECTION') status.textContent = 'The moth meets its reflection and pauses for one beat.';
+  else status.textContent = 'Find the gold door. Silver panes turn your next step clockwise.';
 }
 
 function move(direction) {

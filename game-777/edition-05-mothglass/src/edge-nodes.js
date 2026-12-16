@@ -1,14 +1,13 @@
 /**
  * The Second Moth:
- * If the courier's lantern is lit and the pane-moth is on a silver pane, the
- * moth chases its reflection for one beat instead of the courier; otherwise it
- * keeps its patrol.
+ * If the courier and pane-moth both stand on silver panes, the moth pauses for
+ * one beat to watch its reflection; otherwise it keeps its patrol.
  */
-export function resolveSecondMoth({ lanternLit, mothOnSilverPane }) {
-  if (typeof lanternLit !== 'boolean' || typeof mothOnSilverPane !== 'boolean') {
-    throw new TypeError('The Second Moth accepts two boolean state flags');
+export function resolveSecondMoth({ playerOnSilverPane, mothOnSilverPane }) {
+  if (typeof playerOnSilverPane !== 'boolean' || typeof mothOnSilverPane !== 'boolean') {
+    throw new TypeError('The Second Moth accepts two boolean pane-state flags');
   }
-  return lanternLit && mothOnSilverPane
-    ? 'CHASE_REFLECTION'
+  return playerOnSilverPane && mothOnSilverPane
+    ? 'PAUSE_FOR_REFLECTION'
     : 'KEEP_PATROL';
 }

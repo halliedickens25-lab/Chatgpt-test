@@ -13,8 +13,10 @@
 
 ## 2026-12-16 — Session 2
 - **Maze rule — Turnglass:** a directional input made from a silver pane rotates clockwise by one cardinal direction; elsewhere input is unchanged. The four directions are tested in both pane states.
-- **First authored edge — The Second Moth:** *If the courier’s lantern is lit and the pane-moth is on a silver pane, it chases its reflection for one beat instead of the courier; otherwise it keeps its patrol.* Four boolean input states are exhaustively pinned; only `true/true` produces `CHASE_REFLECTION`.
-- Kept these as pure modules and tests rather than editing `src/main.js` while the preview process is live. They are not yet integrated into the displayed room. Final suite: 10/10 passing.
+- **First authored edge — The Second Moth:** *If the courier and pane-moth both stand on silver panes, the moth pauses for one beat to watch its reflection; otherwise it keeps its patrol.* Four boolean input states are exhaustively pinned; only `true/true` produces `PAUSE_FOR_REFLECTION`.
+- Integrated the rules into the room with visible silver diamonds, movement redirection, a moth pause, and clear status feedback. Added integration tests.
+- Map test exposed an old moth waypoint at a wall tile. Replaced that loop with an adjacent route through walkable cells and added tests for every patrol point and segment. Final suite: 14/14 passing.
+- No physical-phone or stranger playtest has occurred. No unsolicited contact or notifications were sent.
 
 ## Dead ends / do not retry
 - Do not create a second Edition 04 folder or overwrite Edition 04’s existing Drive docs/project.
