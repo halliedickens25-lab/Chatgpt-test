@@ -38,9 +38,10 @@ read this and continue within five minutes without reading a chat transcript.
 - **Pull request #1** on `halliedickens25-lab/Chatgpt-test` carries the night sweep workflow.
   Scheduled workflows run only on the default branch, so it is inert until merged. That merge
   is the only action anyone has to take, ever. See `AUTONOMY.md` §4.
-- **Supabase clock** (`dead-air-clock`, `fhenjjipflnidvbmovvn`, free plan): table
-  `public.dead_air_beats` and `pg_cron` job `dead-air-beat` (`*/10 * * * *`) are in place. Being
-  watched to confirm it actually ticks — a registered job is not a running job.
+- **Supabase clock is verified running.** `dead-air-clock` (`fhenjjipflnidvbmovvn`, free plan),
+  table `public.dead_air_beats`, job `dead-air-beat` (`*/10 * * * *`). First beat written
+  2026-12-16 06:20:00Z, exactly on the boundary. A registered job is not a running job; this one
+  is a running job.
 
 ## 4. Next up (in order)
 
