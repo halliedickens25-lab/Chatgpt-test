@@ -86,8 +86,8 @@ function stateKey(state) {
  * Exact BFS over finite chamber state to prove solvability and act as
  * the "sharp" ceiling pilot.
  */
-export function solveExact(seed, maxStates = 55000) {
-  const start = createGame(seed);
+export function solveExact(seed, maxStates = 55000, memory = null) {
+  const start = createGame(seed, memory);
   const seen = new Set([stateKey(start)]);
   const queue = [{ state: start, path: [] }];
   let head = 0;
@@ -107,6 +107,7 @@ export function solveExact(seed, maxStates = 55000) {
           teeth: next.teeth,
           nodesTriggered: next.nodesTriggered,
           moves: [...moves, dir],
+          visited: next.visited.slice(),
         };
       }
       if (next.status === 'caught') continue;
@@ -124,12 +125,13 @@ export function solveExact(seed, maxStates = 55000) {
     splashes: 0,
     teeth: 0,
     nodesTriggered: [],
+    visited: [],
     reason: seen.size >= maxStates ? 'budget' : 'unsolvable',
   };
 }
 
-function playHeuristic(seed, mode, maxSteps = 52) {
-  let state = createGame(seed);
+function playHeuristic(seed, mode, maxSteps = 52, memory = null) {
+  let state = createGame(seed, memory);
   const visitCounts = new Map([[`${state.player.x},${state.player.y}|${state.pinPulled ? 1 : 0}`, 1]]);
 
   for (let turn = 0; turn < maxSteps && state.status === 'playing'; turn++) {
@@ -208,6 +210,7 @@ function playHeuristic(seed, mode, maxSteps = 52) {
     splashes: state.splashes,
     teeth: state.teeth,
     nodesTriggered: state.nodesTriggered,
+    visited: state.visited.slice(),
     reason: state.status === 'playing' ? 'timeout' : state.status,
   };
 }
@@ -226,6 +229,9 @@ export function runSweep(seedCount = 100) {
       'salt-drunk': 0,
       'the-sluice-bargain': 0,
     };
+    const retryNodeCounts = { ...nodeCounts };
+    let retryWins = 0;
+    const retryLossReasons = {};
     let earliestLoss = null;
     const lossReasons = {};
 
@@ -234,6 +240,22 @@ export function runSweep(seedCount = 100) {
       for (const id of outcome.nodesTriggered || []) {
         nodeCounts[id] = (nodeCounts[id] || 0) + 1;
       }
+
+      // A retry receives the distinct tiles visited on the first attempt as prior chalk.
+      // This keeps the replay deterministic and measures Twice-Rung without altering fresh-run stats.
+      const retryMemory = { chalk: (outcome.visited || []).slice(), deathAt: null };
+      const retryOutcome = pilot === 'sharp'
+        ? solveExact(seed, 55000, retryMemory)
+        : playHeuristic(seed, pilot, 52, retryMemory);
+      for (const id of retryOutcome.nodesTriggered || []) {
+        retryNodeCounts[id] = (retryNodeCounts[id] || 0) + 1;
+      }
+      if (retryOutcome.won) {
+        retryWins += 1;
+      } else {
+        retryLossReasons[retryOutcome.reason] = (retryLossReasons[retryOutcome.reason] || 0) + 1;
+      }
+
       if (outcome.won) {
         wins += 1;
         totalSteps += outcome.steps;
@@ -255,6 +277,14 @@ export function runSweep(seedCount = 100) {
       nodeCounts,
       lossReasons,
       earliestLoss,
+      retry: {
+        chambers: seedCount,
+        wins: retryWins,
+        winRate: Number((retryWins / seedCount).toFixed(4)),
+        nodeCounts: retryNodeCounts,
+        twiceRungHitRate: Number((retryNodeCounts['twice-rung'] / seedCount).toFixed(4)),
+        lossReasons: retryLossReasons,
+      },
     };
   }
 

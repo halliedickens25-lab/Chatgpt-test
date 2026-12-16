@@ -4,7 +4,7 @@
 
 ## 1. Snapshot
 
-- **Status:** Session 3 build remains the current playable slice — **4 of 5** named edge-decision nodes live, exhaustively tested (`22/22` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing. Resume check on 2026-12-16 reconfirmed all 22 tests pass and the browser preview serves successfully; no new mechanics were added because the human playtest gate is still open.
+- **Status:** Session 3 build remains the current playable slice — **4 of 5** named edge-decision nodes live, exhaustively tested (`23/23` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing. Resume check on 2026-12-16 reconfirmed all 23 tests pass; browser preview serves successfully. Retry-mode sweep instrumentation is now in place without changing mechanics; the human playtest gate remains open.
 - **Edition folder:** `game-777/edition-04-brine-bell/`
 - **Drive folder:** `edition-04-brine-bell` (`1ddUeBqLhElqPmt6BI9Bzv8Ih5xCKNknh`)
 - **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — table `public.edition04_beat`, `pg_cron` job `brine-bell-beat` (`*/10 * * * *`), verified active (`3` rows as of `2026-12-16 07:00 UTC`).
@@ -68,7 +68,7 @@
 ## 8. Known rough edges
 
 - Visuals remain stark flat pixel blocks (art polish waits for post-playtest greenlight).
-- *Twice-Rung* reports `0` on fresh-chamber sweeps because `sweep.js` runs attempt #1 with empty `chalk`; retry-mode sweep pass is a good Session 4 addition.
+- *Twice-Rung* correctly reports `0` on fresh runs (no prior chalk); retry-mode sweep now injects first-attempt visited tiles as chalk and records retry hit rates (`94/100` sharp, `99/100` cautious, `96/100` sloppy on the latest 100-seed run).
 - No multi-chamber descent loop yet (chambers advance via `NEXT` / `NEXT CHAMBER`).
 - `PLAYTEST.md` awaits real human phone sessions.
 
@@ -78,3 +78,5 @@
 - **2026-12-16 (Session 2):** Confirmed constraints; clock verified (`07:00 UTC`); seed 43 fixed; wet boots + chalk/death cairn; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
 - **2026-12-16 (Session 3):** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES x/4` ledger modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `HOLDS`: `100% / 68% / 27%`).
 - **2026-12-16 (Resume verification):** The requested edition-04 folder and playable room were already present on the supplied branch, so no duplicate edition or clock was created. Re-ran `npm test` (`22/22` pass), checked `/health` and the served HTML, confirmed the edition-04 workflow is active on the default branch, and left gameplay unchanged pending the human phone playtest.
+
+- **2026-12-16 (Retry-sweep tooling):** Completed T-06 without changing game mechanics. Added deterministic second attempts seeded with first-run chalk; updated report output with retry wins, loss reasons, node counts, and Twice-Rung hit rate by pilot. `npm test`: 23/23 pass; 100-seed sweep remains `HOLDS` at fresh rates `100% / 68% / 27%`; retry Twice-Rung hits `94% / 99% / 96%` for sharp/cautious/sloppy.

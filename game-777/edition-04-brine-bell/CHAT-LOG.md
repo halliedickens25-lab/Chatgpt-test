@@ -49,3 +49,10 @@
 - Verified `npm test` (`22/22` pass), the live preview health endpoint (`/health` → `edition: 04-brine-bell`), and the HTML response; no real phone-thumb playtest was performed.
 - GitHub lists the edition-04 scheduled workflow as active on the default branch; no completed run appeared in the workflow run list at this check. A merged schedule is eligible to run but cannot wake an agent session.
 - No mechanics changed: preserve the existing human-playtest gate before adding Node #5 or chained descent. Existing project notes record the working title, 8 hrs/week cadence, and phone-portrait priority.
+
+## 2026-12-16 — Retry-mode sweep instrumentation
+
+- **Scope:** Completed queued T-06 in `SUB_AGENT_TASKS.md`; this is measurement tooling only, not a new mechanic and not a substitute for the human playtest.
+- **Changed:** `scripts/sweep.js` now replays each pilot once using the first attempt’s visited tiles as prior chalk, and reports retry win/loss metrics plus per-node counts and the *Twice-Rung* hit rate. Fresh-run stats remain separate and unchanged. `tests/sweep.test.js` pins deterministic retry behavior; `reports/sweep-summary.json` contains the latest 100-seed results; `README.md` and `PROGRESS.md` reflect the new state.
+- **Tests:** `npm test` passed 23/23; `npm run sweep -- 100` returned `HOLDS`. Fresh sharp/cautious/sloppy wins remain `100/68/27`; retry *Twice-Rung* hits were `94/99/96` respectively.
+- **Not verified:** Human phone feel remains untested; this sweep cannot validate whether the edge decision is memorable or legible. Keep Node #5 and chained descent behind T-05.
