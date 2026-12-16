@@ -108,6 +108,7 @@ export function solveExact(seed, maxStates = 55000, memory = null) {
           nodesTriggered: next.nodesTriggered,
           moves: [...moves, dir],
           visited: next.visited.slice(),
+          deathAt: null,
         };
       }
       if (next.status === 'caught') continue;
@@ -126,6 +127,7 @@ export function solveExact(seed, maxStates = 55000, memory = null) {
     teeth: 0,
     nodesTriggered: [],
     visited: [],
+    deathAt: null,
     reason: seen.size >= maxStates ? 'budget' : 'unsolvable',
   };
 }
@@ -211,6 +213,7 @@ function playHeuristic(seed, mode, maxSteps = 52, memory = null) {
     teeth: state.teeth,
     nodesTriggered: state.nodesTriggered,
     visited: state.visited.slice(),
+    deathAt: state.status === 'caught' ? { ...state.player } : null,
     reason: state.status === 'playing' ? 'timeout' : state.status,
   };
 }
@@ -241,9 +244,13 @@ export function runSweep(seedCount = 100) {
         nodeCounts[id] = (nodeCounts[id] || 0) + 1;
       }
 
-      // A retry receives the distinct tiles visited on the first attempt as prior chalk.
-      // This keeps the replay deterministic and measures Twice-Rung without altering fresh-run stats.
-      const retryMemory = { chalk: (outcome.visited || []).slice(), deathAt: null };
+      // Mirror local persistence: union prior route marks (empty on the first attempt),
+      // retain only the latest 48 distinct tiles, and keep a cairn only after a catch.
+      // This deterministic retry measures Twice-Rung without altering fresh-run stats.
+      const retryMemory = {
+        chalk: (outcome.visited || []).slice(-48),
+        deathAt: outcome.deathAt || null,
+      };
       const retryOutcome = pilot === 'sharp'
         ? solveExact(seed, 55000, retryMemory)
         : playHeuristic(seed, pilot, 52, retryMemory);
