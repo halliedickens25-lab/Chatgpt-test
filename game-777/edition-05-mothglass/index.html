@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10191d">
+  <meta name="description" content="A tiny phone-first pixel maze prototype in a sleeping glasshouse.">
+  <title>Mothglass — Fern Room</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow">EDITION 05 · FIRST ROOM</p>
+      <h1>MOTHGLASS</h1>
+      <p class="intro">Cross the fern room. Don't let the pane-moth touch your lantern.</p>
+    </header>
+
+    <section class="game-card" aria-label="Fern Room game">
+      <div class="room-topline">
+        <span>FERN ROOM</span>
+        <span class="turn-count" id="turn-count">STEP 00</span>
+      </div>
+      <canvas id="room" width="288" height="288" role="img" aria-label="Pixel-art maze room. Use the arrow buttons to move the lantern courier to the gold door."></canvas>
+      <p class="status" id="status" aria-live="polite">Find the gold door. The moth walks its loop.</p>
+    </section>
+
+    <section class="controls" aria-label="Movement controls">
+      <div class="dpad">
+        <button class="move up" type="button" data-dir="up" aria-label="Move up">▲</button>
+        <button class="move left" type="button" data-dir="left" aria-label="Move left">◀</button>
+        <button class="move down" type="button" data-dir="down" aria-label="Move down">▼</button>
+        <button class="move right" type="button" data-dir="right" aria-label="Move right">▶</button>
+      </div>
+      <button class="reset" id="reset" type="button">TRY AGAIN</button>
+    </section>
+    <p class="hint">One step per tap · Arrow keys or WASD also work</p>
+    <footer>NO TIMER · NO SOUND REQUIRED · NO PURCHASES</footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
