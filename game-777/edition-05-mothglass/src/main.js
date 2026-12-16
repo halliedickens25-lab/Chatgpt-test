@@ -82,8 +82,16 @@ function drawRoom() {
   const moth = mothPosition(game);
   drawMoth(moth.x * tile, moth.y * tile);
   drawCourier(game.player.x * tile, game.player.y * tile);
-  if (game.lastEvent === 'PAUSE_FOR_REFLECTION') {
-    rect(moth.x * tile + 14, moth.y * tile + 2, 4, 4, color.glow);
+  if (game.lastEvent) {
+    const eventColor = game.lastEvent === 'OUT_OF_SYNC' ? color.gold : color.glow;
+    rect(moth.x * tile + 14, moth.y * tile + 2, 4, 4, eventColor);
+  }
+  if (game.endingMoment === 'TWO_SHADOWS') {
+    const ex = EXIT.x * tile;
+    const ey = EXIT.y * tile;
+    rect(ex + 20, ey + 10, 3, 9, color.mothShade);
+    rect(ex + 18, ey + 12, 2, 4, color.moth);
+    rect(ex + 23, ey + 12, 2, 4, color.moth);
   }
 }
 
@@ -112,8 +120,11 @@ function render() {
   turnsLabel.textContent = `STEP ${String(game.turns).padStart(2, '0')}`;
   canvas.setAttribute('aria-label', `Fern Room. Step ${game.turns}. Silver panes turn directional inputs clockwise. If courier and moth are both on silver, the moth pauses to watch its reflection. ${game.phase === 'playing' ? 'Reach the gold door.' : game.phase === 'won' ? 'You reached the door.' : 'The moth caught the lantern.'}`);
   if (game.phase === 'caught') status.textContent = 'The moth touched your lantern. Try the room again.';
-  else if (game.phase === 'won') status.textContent = 'The door gives way. First crossing complete.';
+  else if (game.phase === 'won' && game.endingMoment === 'TWO_SHADOWS') status.textContent = 'The glass holds two shadows. The door opens.';
+  else if (game.phase === 'won') status.textContent = 'The glass holds your shadow alone. The door opens.';
   else if (game.lastEvent === 'PAUSE_FOR_REFLECTION') status.textContent = 'The moth meets its reflection and pauses for one beat.';
+  else if (game.lastEvent === 'GLASS_FLINCH') status.textContent = 'The moth flinches from silver and backs up one pane.';
+  else if (game.lastEvent === 'OUT_OF_SYNC') status.textContent = 'Out of Sync: the moth skips two panes ahead.';
   else status.textContent = 'Find the gold door. Silver panes turn your next step clockwise.';
 }
 

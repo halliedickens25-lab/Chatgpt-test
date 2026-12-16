@@ -64,6 +64,22 @@ test('The Second Moth pauses the patrol when both actors occupy silver panes', (
   assert.equal(state.turns, 1);
 });
 
+test('Glass Flinch makes a silver moth retreat when the courier leaves silver', () => {
+  const departure = { ...createGame(), player: { x: 2, y: 5 }, mothIndex: 3 };
+  const state = step(departure, 'down'); // down turns left, off the pane
+  assert.deepEqual(state.player, { x: 1, y: 5 });
+  assert.equal(state.mothIndex, 2);
+  assert.equal(state.lastEvent, 'GLASS_FLINCH');
+});
+
+test('Out of Sync makes a non-silver moth leap when the courier lands on silver', () => {
+  const approach = { ...createGame(), player: { x: 1, y: 5 }, mothIndex: 0 };
+  const state = step(approach, 'right');
+  assert.deepEqual(state.player, { x: 2, y: 5 });
+  assert.equal(state.mothIndex, 2);
+  assert.equal(state.lastEvent, 'OUT_OF_SYNC');
+});
+
 test('entering the moth tile is the single failure state', () => {
   // The move lands on the moth's silver pane and triggers its reflection pause.
   const beforeCapture = { ...createGame(), player: { x: 4, y: 1 }, mothIndex: 8 };
@@ -77,5 +93,13 @@ test('reaching the gold door completes the crossing and terminal states cannot m
   let state = createGame();
   for (let i = 0; i < 6; i += 1) state = step(state, 'right');
   assert.equal(state.phase, 'won');
+  assert.equal(state.endingMoment, 'ONE_SHADOW');
   assert.equal(step(state, 'left'), state);
+});
+
+test('The Door Guest preserves the win and selects the two-shadow ending when the moth is on silver', () => {
+  const beforeDoor = { ...createGame(), player: { x: 6, y: 7 }, mothIndex: 2 };
+  const state = step(beforeDoor, 'right');
+  assert.equal(state.phase, 'won');
+  assert.equal(state.endingMoment, 'TWO_SHADOWS');
 });

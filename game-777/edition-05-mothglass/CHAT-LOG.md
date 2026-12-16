@@ -9,14 +9,19 @@
 - One-sentence pitch: *Mothglass is a phone-first pixel-maze RPG about a night courier crossing a sleeping glasshouse, one careful step ahead of a pane-moth.*
 - Session 1 is deliberately a tiny playable room, not a full design: fixed 9×9 layout, one step verb, visible moth patrol, caught/retry failure, and a door. Five tests pin its rules.
 - Read the Edition 03 autonomy write-up only to learn the silent scheduled-work pattern; did not copy its game content. No calendar event, notification, new clock, or workflow was created.
-- This session’s test correction: initial patrol/capture test paths tried to walk through the north wall; replaced them with legal movement and an explicit finite capture state. Final Session 1 suite: 5/5 passing.
+- Session 1 test correction: initial patrol/capture test paths tried to walk through the north wall; replaced them with legal movement and an explicit finite capture state. Session 1 suite: 5/5 passing.
 
 ## 2026-12-16 — Session 2
 - **Maze rule — Turnglass:** a directional input made from a silver pane rotates clockwise by one cardinal direction; elsewhere input is unchanged. The four directions are tested in both pane states.
-- **First authored edge — The Second Moth:** *If the courier and pane-moth both stand on silver panes, the moth pauses for one beat to watch its reflection; otherwise it keeps its patrol.* Four boolean input states are exhaustively pinned; only `true/true` produces `PAUSE_FOR_REFLECTION`.
-- Integrated the rules into the room with visible silver diamonds, movement redirection, a moth pause, and clear status feedback. Added integration tests.
-- Map test exposed an old moth waypoint at a wall tile. Replaced that loop with an adjacent route through walkable cells and added tests for every patrol point and segment. Final suite: 14/14 passing.
-- No physical-phone or stranger playtest has occurred. No unsolicited contact or notifications were sent.
+- **The Second Moth:** *If the courier and pane-moth both stand on silver panes, the moth pauses for one beat to watch its reflection; otherwise it keeps its patrol.* Four boolean states are exhaustive; only `true/true` pauses.
+- Integrated the rules with visible silver diamonds and status feedback. Map tests exposed a moth waypoint on a wall; corrected the route and pinned every waypoint/segment as walkable and adjacent. Session 2 suite: 14/14 passing.
+
+## 2026-12-16 — Session 3
+- **Glass Flinch:** *If the courier leaves a silver pane while the moth is on one, the moth retreats one place instead of advancing; otherwise it keeps its patrol.*
+- **Out of Sync:** *If the courier lands on silver while the moth is not on silver, the moth skips ahead two places; otherwise it keeps its patrol.*
+- **The Door Guest:** *If the courier reaches the gold door while the moth is on silver, the glass shows two shadows before opening; otherwise it shows the courier alone.* The standard ending remains completable either way.
+- Exhaustively tested all four two-boolean input states for each node and integrated the movement/ending outcomes. Final suite: 20/20 passing.
+- No physical-phone or stranger playtest has occurred. Do not present automation or the live preview as a substitute for human feedback; no unsolicited contact or notifications were sent.
 
 ## Dead ends / do not retry
 - Do not create a second Edition 04 folder or overwrite Edition 04’s existing Drive docs/project.

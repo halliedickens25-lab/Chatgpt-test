@@ -1,4 +1,9 @@
-import { resolveSecondMoth } from './edge-nodes.js';
+import {
+  resolveDoorGuest,
+  resolveGlassFlinch,
+  resolveOutOfSync,
+  resolveSecondMoth,
+} from './edge-nodes.js';
 import { resolveSilverPaneStep } from './maze-rules.js';
 
 export const SIZE = 9;
@@ -50,7 +55,14 @@ export function isSilverPane(position) {
 }
 
 export function createGame() {
-  return { player: { ...START }, mothIndex: 0, turns: 0, phase: 'playing', lastEvent: null };
+  return {
+    player: { ...START },
+    mothIndex: 0,
+    turns: 0,
+    phase: 'playing',
+    lastEvent: null,
+    endingMoment: null,
+  };
 }
 
 export function mothPosition(state) {
@@ -60,28 +72,57 @@ export function mothPosition(state) {
 export function step(state, direction) {
   if (state.phase !== 'playing' || !DELTA[direction]) return state;
 
-  const routedDirection = resolveSilverPaneStep(direction, isSilverPane(state.player));
+  const playerWasOnSilver = isSilverPane(state.player);
+  const routedDirection = resolveSilverPaneStep(direction, playerWasOnSilver);
   const delta = DELTA[routedDirection];
   const next = { x: state.player.x + delta.x, y: state.player.y + delta.y };
   if (ROOM[next.y]?.[next.x] !== '.') return state;
 
   // The moth reads the panes after the courier moves but before its own beat.
   const mothBefore = mothPosition(state);
-  const nodeResult = resolveSecondMoth({
-    playerOnSilverPane: isSilverPane(next),
-    mothOnSilverPane: isSilverPane(mothBefore),
+  const mothOnSilver = isSilverPane(mothBefore);
+  const playerOnSilver = isSilverPane(next);
+  const reflection = resolveSecondMoth({ playerOnSilverPane: playerOnSilver, mothOnSilverPane: mothOnSilver });
+  const flinch = resolveGlassFlinch({
+    playerLeftSilverPane: playerWasOnSilver && !playerOnSilver,
+    mothOnSilverPane: mothOnSilver,
   });
-  const pausesForReflection = nodeResult === 'PAUSE_FOR_REFLECTION';
+  const sync = resolveOutOfSync({
+    playerLandedOnSilverPane: !playerWasOnSilver && playerOnSilver,
+    mothOnSilverPane: mothOnSilver,
+  });
+
+  let mothIndex = (state.mothIndex + 1) % PATROL.length;
+  let lastEvent = null;
+  if (reflection === 'PAUSE_FOR_REFLECTION') {
+    mothIndex = state.mothIndex;
+    lastEvent = reflection;
+  } else if (flinch === 'RETREAT_ONE') {
+    mothIndex = (state.mothIndex + PATROL.length - 1) % PATROL.length;
+    lastEvent = 'GLASS_FLINCH';
+  } else if (sync === 'LEAP_TWO') {
+    mothIndex = (state.mothIndex + 2) % PATROL.length;
+    lastEvent = 'OUT_OF_SYNC';
+  }
+
   const moved = {
     ...state,
     player: next,
-    mothIndex: pausesForReflection ? state.mothIndex : (state.mothIndex + 1) % PATROL.length,
+    mothIndex,
     turns: state.turns + 1,
-    lastEvent: pausesForReflection ? nodeResult : null,
+    phase: 'playing',
+    lastEvent,
+    endingMoment: null,
   };
 
   const moth = mothPosition(moved);
   if (next.x === moth.x && next.y === moth.y) moved.phase = 'caught';
-  else if (next.x === EXIT.x && next.y === EXIT.y) moved.phase = 'won';
+  else if (next.x === EXIT.x && next.y === EXIT.y) {
+    moved.phase = 'won';
+    moved.endingMoment = resolveDoorGuest({
+      reachedGoldDoor: true,
+      mothOnSilverPane: isSilverPane(moth),
+    });
+  }
   return moved;
 }
