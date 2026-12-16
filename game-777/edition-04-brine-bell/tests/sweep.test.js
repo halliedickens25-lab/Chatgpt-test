@@ -10,7 +10,7 @@ test('room 0 and previously broken seed 43 are solvable by the exact solver', ()
   assert.equal(res43.won, true);
 });
 
-test('balance sweep is deterministic and separates sharp from sloppy pilots', () => {
+test('balance sweep is deterministic, separates sharp from sloppy, and exercises retry + carried-salt nodes', () => {
   const a = runSweep(25);
   const b = runSweep(25);
   assert.deepEqual(a, b);
@@ -19,4 +19,7 @@ test('balance sweep is deterministic and separates sharp from sloppy pilots', ()
     a.byPilot.cautious.winRate > a.byPilot.sloppy.winRate,
     `expected cautious (${a.byPilot.cautious.winRate}) > sloppy (${a.byPilot.sloppy.winRate})`
   );
+  assert.ok(a.retryCheck.twiceRungHits > 0, 'expected retry sweep to trigger Twice-Rung');
+  assert.ok(a.carriedSaltCheck.tollDryBootHits > 0, 'expected carried-salt sweep to trigger Toll of the Dry Boot');
+  assert.equal(a.endingCheck.solvable, true, 'expected Depth 05 ending chamber to be solvable');
 });

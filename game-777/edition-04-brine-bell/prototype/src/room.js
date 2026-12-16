@@ -35,6 +35,18 @@ const HAND_AUTHORED_ROOM_0 = [
   '#########',
 ];
 
+const HAND_AUTHORED_BELL_WELL = [
+  '####E####',
+  '#..~.~..#',
+  '#.#...#.#',
+  '#..~~~..#',
+  '#.#.P.#.#',
+  '#..~~~..#',
+  '#.#...#.#',
+  '#.......#',
+  '#########',
+];
+
 function parseAscii(rows, id, seed) {
   const height = rows.length;
   const width = rows[0].length;
@@ -232,6 +244,14 @@ export function buildRoom(seed = 0) {
 
   // Deterministic safe fallback
   return parseAscii(HAND_AUTHORED_ROOM_0, `chamber-${String(numericSeed).padStart(2, '0')}-fb`, numericSeed);
+}
+
+export function buildEndingRoom() {
+  return {
+    ...parseAscii(HAND_AUTHORED_BELL_WELL, 'the-bell-well', 4),
+    title: 'THE BELL-WELL',
+    isEnding: true,
+  };
 }
 
 export function tileAt(room, x, y) {

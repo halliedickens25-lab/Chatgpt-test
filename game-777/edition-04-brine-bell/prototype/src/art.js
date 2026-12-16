@@ -27,15 +27,19 @@ function px(ctx, ox, oy, x, y, w, h, color) {
   ctx.fillRect(ox + x, oy + y, w, h);
 }
 
-function drawWall(ctx, ox, oy, x, y) {
+function drawWall(ctx, ox, oy, x, y, bellLit = false) {
   px(ctx, ox, oy, 0, 0, 16, 16, PALETTE.slate);
   px(ctx, ox, oy, 0, 7, 16, 1, PALETTE.void);
   px(ctx, ox, oy, 0, 15, 16, 1, PALETTE.void);
   const shift = (x + y) % 2 === 0 ? 7 : 4;
   px(ctx, ox, oy, shift, 0, 1, 7, PALETTE.void);
   px(ctx, ox, oy, (shift + 8) % 16, 8, 1, 7, PALETTE.void);
-  px(ctx, ox, oy, 2, 2, 2, 1, PALETTE.slateHi);
-  px(ctx, ox, oy, 11, 10, 2, 1, PALETTE.slateHi);
+  const hi = bellLit ? PALETTE.brass : PALETTE.slateHi;
+  px(ctx, ox, oy, 2, 2, 2, 1, hi);
+  px(ctx, ox, oy, 11, 10, 2, 1, hi);
+  if (bellLit) {
+    px(ctx, ox, oy, 0, 0, 16, 1, PALETTE.brassDark);
+  }
 }
 
 function drawSalt(ctx, ox, oy, x, y, visited, damp, chalked) {
@@ -48,6 +52,9 @@ function drawSalt(ctx, ox, oy, x, y, visited, damp, chalked) {
 
   // Persistent chalk marks from an earlier run ("the maze remembers")
   if (chalked) {
+    px(ctx, ox, oy, 3, 13, 2, 1, PALETTE.saltDot);
+    px(ctx, ox, oy, 6, 10, 2, 1, PALETTE.saltDot);
+    px(ctx, ox, oy, 9, 7, 2, 1, PALETTE.saltDot);
     px(ctx, ox, oy, 3, 12, 2, 1, PALETTE.foam);
     px(ctx, ox, oy, 6, 9, 2, 1, PALETTE.foam);
     px(ctx, ox, oy, 9, 6, 2, 1, PALETTE.foam);
@@ -106,8 +113,19 @@ function drawExit(ctx, ox, oy, unlocked, tick) {
   }
 }
 
-function drawPin(ctx, ox, oy, tick) {
+function drawPin(ctx, ox, oy, tick, isBell = false) {
   const bob = Math.floor(tick / 24) % 2;
+  if (isBell) {
+    // Larger hanging brass Brine Bell centerpiece in Depth 05
+    px(ctx, ox, oy, 3, 12, 10, 2, PALETTE.void);
+    px(ctx, ox, oy, 7, 1, 2, 3, PALETTE.brassDark);
+    px(ctx, ox, oy, 5, 3 + bob, 6, 2, PALETTE.brass);
+    px(ctx, ox, oy, 4, 5 + bob, 8, 5, PALETTE.brass);
+    px(ctx, ox, oy, 3, 9 + bob, 10, 2, PALETTE.brassDark);
+    px(ctx, ox, oy, 6, 4 + bob, 2, 4, PALETTE.foam);
+    px(ctx, ox, oy, 7, 11 + bob, 2, 2, PALETTE.foam);
+    return;
+  }
   px(ctx, ox, oy, 4, 11, 8, 2, PALETTE.void);
   px(ctx, ox, oy, 5, 10, 6, 2, PALETTE.brassDark);
   px(ctx, ox, oy, 7, 4 + bob, 2, 7 - bob, PALETTE.brass);
@@ -205,6 +223,7 @@ export function renderGame(ctx, state, intent, options = {}) {
   ctx.fillStyle = PALETTE.void;
   ctx.fillRect(0, 0, room.width * TILE_PX, room.height * TILE_PX);
 
+  const bellLit = Boolean(room.isEnding && state.pinPulled);
   for (let y = 0; y < room.height; y++) {
     for (let x = 0; x < room.width; x++) {
       const ox = x * TILE_PX;
@@ -212,7 +231,7 @@ export function renderGame(ctx, state, intent, options = {}) {
       const key = `${x},${y}`;
       const t = room.tiles[y][x];
       if (t === TILE.WALL) {
-        drawWall(ctx, ox, oy, x, y);
+        drawWall(ctx, ox, oy, x, y, bellLit);
       } else if (t === TILE.BRINE) {
         drawBrine(ctx, ox, oy, x, y, tick);
       } else if (t === TILE.EXIT) {
@@ -233,7 +252,7 @@ export function renderGame(ctx, state, intent, options = {}) {
   }
 
   if (!state.pinPulled) {
-    drawPin(ctx, room.pin.x * TILE_PX, room.pin.y * TILE_PX, tick);
+    drawPin(ctx, room.pin.x * TILE_PX, room.pin.y * TILE_PX, tick, Boolean(room.isEnding));
   }
 
   if (state.lastEvent.toothAt && rippleAge < 30) {
@@ -246,6 +265,19 @@ export function renderGame(ctx, state, intent, options = {}) {
   }
 
   const playerTile = room.tiles[state.player.y]?.[state.player.x];
+  // Brass hush brackets around player while Toll of the Dry Boot silences steps
+  if (state.silentGrace > 0 && state.status === 'playing') {
+    const px0 = state.player.x * TILE_PX;
+    const py0 = state.player.y * TILE_PX;
+    px(ctx, px0, py0, 0, 0, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 0, 0, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 13, 0, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 15, 0, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 0, 15, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 0, 13, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 13, 15, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 15, 13, 1, 3, PALETTE.brass);
+  }
   drawPlayer(
     ctx,
     state.player.x * TILE_PX,

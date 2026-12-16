@@ -8,7 +8,7 @@
     "test": "node --test",
     "start": "node prototype/serve.js",
     "sweep": "node scripts/sweep.js",
-    "check": "node --check prototype/src/main.js && node --check prototype/src/game.js && node --check prototype/src/room.js && node --check prototype/src/nodes.js && node --check prototype/src/art.js && node --test"
+    "check": "node --check prototype/src/main.js && node --check prototype/src/game.js && node --check prototype/src/room.js && node --check prototype/src/nodes.js && node --check prototype/src/ending.js && node --check prototype/src/audio.js && node --check prototype/src/art.js && node --test"
   },
   "engines": {
     "node": ">=20"

@@ -41,3 +41,35 @@
   - Added `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said sheet).
   - Verified *Twice-Rung* fires live on retry step 2 (`rippleAt: {7, 1}`, pulling Dredger east away from the player).
 - **Honest gap:** Real human 10-minute phone playtest is ready to run via `PLAYTEST.md` but cannot be executed by an agent alone; Node #5 (*The Toll of the Dry Boot*) and chained descent are held behind that playtest gate per brief §6.
+
+## 2026-12-16 — Session 4 (Node #5 + push-your-luck Salt + retry/salt sweeps + anti-dupe audit)
+
+- **Branch:** `arena/40800da3-chatgpt-test` (off PR #2 merge `2d184b4`).
+- **Clock verified:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`) at `5` beats (`2026-12-16 07:20:00 UTC`).
+- **Workflow check:** `Edition 04 — BRINE BELL sweep` (ID `456160223`) is `active` on `main`. Manual `gh workflow run` returned HTTP 403 (`actions:write` not granted to App token); scheduled runs (`17 */3 * * *`) proceed automatically on `main`.
+- **Delivered:**
+  - Node #5 ***The Toll of the Dry Boot*** (`prototype/src/nodes.js`, `game.js`, `art.js` brass hush brackets; 32-case truth table).
+  - Push-your-luck `Salt` loop (`DESCEND (+1 SALT)` vs `BANK SALT`) and `EDGES x/5 ◇◇◇◇◇` ledger.
+  - `scripts/sweep.js` v0.2.0: `retryCheck` (`72%`, `twiceRungHits: 99`) and `carriedSaltCheck` (`73%`, `tollDryBootHits: 66`).
+  - `tests/economy.test.js`: 250-run adversarial fuzz verifying Salt conservation and zero duplicate triggers.
+  - `STORE-DRAFT.md` (honest monetization store draft).
+  - `25/25` tests passing; sweep verdict `HOLDS`.
+
+## 2026-12-16 — Session 5 (`T-08`: Depth 05 ending + Clerk's Ledger + mute-default foley)
+
+- **Delivered:**
+  - `buildEndingRoom()` (`THE BELL-WELL`, symmetrical brass bell arena) kept separate from `buildRoom(4)` so procedural sweeps `0..99` remain comparable.
+  - `prototype/src/ending.js`: `ENDING_SEED = 4`, `BELL_BONUS_SALT = 2`, `formatDepthLabel`, and static deterministic `selectEpitaph`.
+  - Clerk's Ledger victory receipt (`#victory-modal`) with auto-banked Salt, run stats (`steps`, `splashes`, `deaths`, `edges`, `bells rung`), `NEW RUN`, and endless `DELVE ON` (`seed >= 5`).
+  - Brass wall lighting shift once the Bell is rung (`prototype/src/art.js`) + `silentStep: false` shape consistency in `prototype/src/game.js`.
+  - Optional mute-default Web Audio foley (`prototype/src/audio.js`, header `×`/`♫` toggle).
+  - `scripts/sweep.js` v0.2.1 (`endingCheck`: `solvable: true`, `15` steps, `3` splashes) + `tests/ending.test.js`. **`28/28` tests pass**; verdict `HOLDS`.
+
+## 2026-12-16 — Session 6 (`320px` polish + silent game-feel + DOM/offline audit)
+
+- **Delivered:**
+  - `@media (max-width: 360px)` single-line header/D-pad layout in `prototype/index.html`.
+  - Tactile silent-first feedback: `140ms` CSS micro-shake (`prefers-reduced-motion` respected) + brass/rust border flash on `.stage` in `index.html` & `main.js`.
+  - Underlined chalk ticks (`PALETTE.saltDot`) in `prototype/src/art.js` for bright-screen contrast.
+  - `tests/wiring.test.js`: asserts all `main.js` `getElementById` bindings match `index.html`, all ES imports resolve, zero external URLs/network APIs exist in `prototype/`, and pure sim modules stay DOM/storage-free (**`31/31` pass**).
+  - Updated `PLAYTEST.md`, `STORE-DRAFT.md`, `PROGRESS.md` (fixed beat drift `5` → `6` at `07:30 UTC`), and `README.md`.

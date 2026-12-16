@@ -4,76 +4,76 @@
 
 ## 1. Snapshot
 
-- **Status:** Session 3 build complete — **4 of 5** named edge-decision nodes live, exhaustively tested (`22/22` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing.
-- **Edition folder:** `game-777/edition-04-brine-bell/`
-- **Drive folder:** `edition-04-brine-bell` (`1ddUeBqLhElqPmt6BI9Bzv8Ih5xCKNknh`)
-- **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — table `public.edition04_beat`, `pg_cron` job `brine-bell-beat` (`*/10 * * * *`), verified active (`3` rows as of `2026-12-16 07:00 UTC`).
+- **Status:** Session 6 complete — full `1/5` → `Depth 05: THE BELL-WELL` playable run, **5/5 named nodes**, `320px` responsive polish + reduced-motion micro-shake/rim-flash + underlined chalk contrast, Clerk's Ledger victory receipt, optional mute-default Web Audio foley, and static DOM/import/offline-first wiring audit (**`31/31` tests pass**, sweep v0.2.1 `HOLDS`).
+- **Branch / PR:** `arena/40800da3-chatgpt-test` (**PR #6 open**, targeting `main`).
+- **GitHub Actions sweep:** `Edition 04 — BRINE BELL sweep` (ID `456160223`) is **`active`** on `main` (`17 */3 * * *`). Note: manual `workflow_dispatch` via this session's App token returns HTTP 403 (`actions:write` absent); scheduled runs trigger automatically on `main`.
+- **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — **`6` beats** verified as of **`2026-12-16 07:30:00 UTC`**.
+- **Sweep verdict (local, 100 chambers, v0.2.1):** `HOLDS`
+  - `sharp`: **`100%`** (`14.07` avg steps)
+  - `cautious`: **`68%`** (`17.72` avg steps)
+  - `sloppy`: **`27%`** (`68%` caught)
+  - `retryCheck` (attempt #2 with saved chalk): **`72%`** (+4 pts vs fresh; *Twice-Rung* hit **`99/100`**)
+  - `carriedSaltCheck` (entering with `2` Salt): **`73%`** (+5 pts vs fresh; *The Toll of the Dry Boot* hit **`66/100`**)
+  - `endingCheck` (*The Bell-Well*): **`solvable: true`** (`15` steps, `3` splashes)
 - **Confirmed constraints:** Title **`BRINE BELL`**, **`8 hrs/week`**, primary target **`mobile phone portrait`**.
-- **Sweep verdict (local, 100 fresh chambers):** `HOLDS` — `sharp: 100%` (avg `14.07` steps), `cautious: 68%` (avg `17.72` steps), `sloppy: 27%` (`68%` caught).
-  - Node hits (`cautious` on fresh chambers): *The Hollow Answer* `43`, *Salt-Drunk* `43`, *The Sluice Bargain* `28`, *Twice-Rung* `0` (retry-only: fires when prior chalk exists — verified separately on retry step 2).
 - **Deadline (named out loud):** **8 weeks × 8 hrs/week** — target shippable v1 by **2027-02-10**.
 
 ## 2. Definition of done & kill criteria
 
-- **Done:** One complete playable path from chamber 00 to an ending on mobile portrait in a browser, with a store page draft, all tests green, and a stranger able to finish without explanation.
+- **Done:** One complete playable path from chamber 00 to an ending on mobile portrait in a browser (**built** — `1/5` to `WELL`), with a store page draft (`STORE-DRAFT.md`, **built**), all tests green (`31/31`, **built**), and a stranger able to finish without explanation (**pending `T-05` human playtest**).
 - **Kill criteria:**
   - If the dry/brine/wet-boots core loop stops feeling tense after **2 weeks** (by 2026-12-30), replace the spine instead of piling lore on top.
   - If 10 early playtesters cannot state what they were trying to do without prompting, rewrite the verbs/signifiers.
   - If the game requires a tutorial paragraph to be understood, it is not ready.
-- **Success metric (honest):** Aim for shipped and loved by a few hundred players (realistic first-game band is tens of thousands of dollars over a year, not overnight wealth).
 
 ## 3. Done
 
-- **Session 1 (2026-12-16):** Drive folder, isolated Supabase clock, repo folder, docs, 9×9 playable slice, 10 tests, 100-chamber sweep (`99% / 67% / 29%`), PR #2 with `.github/workflows/brine-bell-sweep.yml`.
-- **Session 2 (2026-12-16):** Locked confirmed constraints; verified `pg_cron` fire (`07:00 UTC`); fixed seed `43` (`sharp = 100%`); added wet boots (`WET_BOOTS_TURNS = 1`) + pure persistent `chalk` & `deathAt` memory; added named node #1 (*The Hollow Answer*, 64-case truth table); portrait HUD update (`16/16` tests, `100% / 59% / 20%`).
-- **Session 3 (2026-12-16):**
-  - Added named decision nodes #2–#4 in `prototype/src/nodes.js` and wired into `prototype/src/game.js`:
-    - ***Twice-Rung*** — dry chalk echo throws sound to farthest walkable old chalk mark (retry weapon; 64-case truth table).
-    - ***Salt-Drunk*** — consecutive brine splash slides 1 bonus tile forward while Dredger chases splash origin (16-case truth table).
-    - ***The Sluice Bargain*** — pulling pin with wet boots stuns Dredger, dries boots, resets echo to `0` (8-case truth table).
-  - Added discoverable `EDGES x/4 ◇◇◇◇` pill + modal in `prototype/index.html` & `main.js` (shows only discovered nodes + `???` for hidden ones; zero spoilers/tutorial text).
-  - Extended `scripts/sweep.js` state key & per-node hit counters across all 4 nodes.
-  - Wrote `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said table).
-  - Total: **22/22 passing tests**, sweep **`HOLDS`** (`100% / 68% / 27%`).
+- **Session 1:** Drive folder, Supabase clock, repo folder, docs, 9×9 playable slice, 10 tests, sweep (`99% / 67% / 29%`), PR #2.
+- **Session 2:** Constraints locked; clock verified; seed `43` fixed (`sharp = 100%`); wet boots + pure persistent `chalk`/`deathAt`; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
+- **Session 3:** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES` modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `100% / 68% / 27%`). PR #2 merged (`2d184b4`).
+- **Session 4:** Node #5 *The Toll of the Dry Boot*, push-your-luck `Salt` descent + `BANK SALT`, `EDGES x/5`, `sweep.js` v0.2.0 (`retryCheck: 72%`, `carriedSaltCheck: 73%`), `economy.test.js` 250-run audit, `STORE-DRAFT.md` (`25/25`, `HOLDS`), PR #6 opened.
+- **Session 5 (`T-08`, 2026-12-16):** Depth 05 `THE BELL-WELL` (`buildEndingRoom()`), Clerk's Ledger receipt (`ending.js`, `#victory-modal`), brass Bell lighting shift, mute-default Web Audio foley (`audio.js`), `sweep.js` v0.2.1 (`endingCheck`), `tests/ending.test.js` (`28/28`, `HOLDS`), clock beat #6 (`07:30 UTC`).
+- **Session 6 (2026-12-16):**
+  - Tightened `320px`–`360px` mobile header/D-pad breakpoint in `prototype/index.html` to guarantee one-line header without clipping.
+  - Added silent-first tactile feel: CSS micro-shake (`prefers-reduced-motion` aware) + brass/rust rim flash on splashes, named edge decisions, bell rings, and catches; underlined chalk ticks (`art.js`) for bright-sunlight legibility.
+  - Added `tests/wiring.test.js`: verifies 100% of `main.js` `getElementById` calls exist in `index.html`, all ES imports resolve, zero external network calls/URLs in `prototype/`, and pure sim modules stay DOM/storage-free (**`31/31` pass**).
+  - Updated `PLAYTEST.md` and `STORE-DRAFT.md` to match the shipped `1/5 → WELL` build. Fixed `PROGRESS.md` beat count (`5` → `6`).
 
-## 4. Next up (in order — Session 4 / Playtest Gate)
+## 4. Next up (in order)
 
-1. **Human 10-minute silent mobile portrait playtest** using `PLAYTEST.md` (record felt vs said — do not add deep RPG systems before human eyes play the 4-node core).
-2. **Add Node #5 (*The Toll of the Dry Boot*)** alongside chained multi-chamber runs (`depth`, persistent `saltDebt` banked at chamber clear) once playtest validates the current 4.
-3. **Tune node rarity** based on playtest notes (in bot sweeps *The Hollow Answer* `43%` and *Salt-Drunk* `43%` fire often — check if rarer feels sharper).
-4. **Optional build-time static bark/epitaph table** (zero runtime LLM) once the loop holds.
-5. **Genre-shift chamber plan** (last 20% of budget — narrator-driven, diegetic shift).
+1. **Merge PR #6** into `main` so scheduled GitHub Actions sweep runs `v0.2.1` automatically (`17 */3 * * *`).
+2. **Human 10-minute silent mobile portrait playtest (`T-05`, `PLAYTEST.md`)** — now testable end-to-end from `1/5` through `WELL` → `THE BELL RANG`.
+3. **Post-playtest visual & game-feel pass** (pixel sprites, hit-stop / tile micro-shake, any clarity fixes from `T-05`).
+4. **Optional extra lore tablets** (skippable, written last, only after `T-05` confirms the verbs work).
 
 ## 5. In flight
 
-- PR #2 (`arena/f417f64f-chatgpt-test` -> `main`) — needs one merge for `.github/workflows/brine-bell-sweep.yml` to run on schedule.
-- Waiting on real human playtest entries in `PLAYTEST.md` (agent cannot play on a phone with human thumbs).
+- **PR #6** (`arena/40800da3-chatgpt-test` → `main`) carries Sessions 4 + 5 (`97ebf78` + Session 5 commit).
+- Waiting on human entries in `PLAYTEST.md`.
 
 ## 6. Blockers
 
-- None for code. Scheduled GitHub Actions sweep waits on PR #2 merge; feel validation waits on human playtesting.
+- Manual `workflow_dispatch` on GitHub returns HTTP 403 for this App token (lacks `actions:write`). Scheduled runs on `main` remain `active`.
+- Final Definition of Done gate ("stranger finishes unassisted") requires human thumbs on a phone.
 
 ## 7. Decisions with reasons
 
 | Date | Decision | Reason |
 | --- | --- | --- |
-| 2026-12-16 | Codename `BRINE BELL`, `8 hrs/week`, mobile portrait primary | Confirmed by author; fits 8-week scope to **2027-02-10**. |
-| 2026-12-16 | Dry salt = `+1 echo` (step at 2); brine = lunge 2 | Initial 1:1 dry speed made 61% of seeds unsolvable. |
-| 2026-12-16 | `WET_BOOTS_TURNS = 1` | `wetTurns = 2` broke `cautious` (`49%`); `1` restored `HOLDS`. |
-| 2026-12-16 | *Twice-Rung* throws to farthest walkable old chalk | Turns "the maze remembers" into an acoustic retry weapon with zero randomness. |
-| 2026-12-16 | *Salt-Drunk* chases splash origin | Gives reckless consecutive brine splashes genuine risk-reward momentum without teleport immunity. |
-| 2026-12-16 | *The Sluice Bargain* requires `wetTurnsBefore > 0` | Turns risky wet pin pulls into a dramatic brass-bell stun save; kept `sloppy` at `27%` (`<= 65%`). |
-| 2026-12-16 | `EDGES x/4` spoiler-free modal | Signals secret depth on portrait phones with zero tutorial paragraphs. |
+| 2026-12-16 | Keep `buildEndingRoom()` separate from `buildRoom(4)` | Preserves comparability of the 100-seed procedural sweep (`0..99`) while adding a crafted finale at `seed === 4`. |
+| 2026-12-16 | Clerk's Ledger receipt + static epitaphs on victory | Delivers a calm diegetic ending shift with zero lore wall and zero runtime LLM calls. |
+| 2026-12-16 | Web Audio foley strictly mute-by-default (`×`) | Honors "zero sound required" while letting testers opt into tactile clicks/chimes. |
 
 ## 8. Known rough edges
 
-- Visuals remain stark flat pixel blocks (art polish waits for post-playtest greenlight).
-- *Twice-Rung* reports `0` on fresh-chamber sweeps because `sweep.js` runs attempt #1 with empty `chalk`; retry-mode sweep pass is a good Session 4 addition.
-- No multi-chamber descent loop yet (chambers advance via `NEXT` / `NEXT CHAMBER`).
-- `PLAYTEST.md` awaits real human phone sessions.
+- Real mobile Safari viewport and thumb reach unverified inside headless sandbox.
+- Pixel sprites remain intentionally stark flat shapes pending `T-05` feedback.
 
 ## 9. Dated log
 
-- **2026-12-16 (Session 1):** Bootstrap, Drive, Supabase clock, 9×9 chamber, 10 tests, sweep `99% / 67% / 29%`, PR #2.
-- **2026-12-16 (Session 2):** Confirmed constraints; clock verified (`07:00 UTC`); seed 43 fixed; wet boots + chalk/death cairn; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
-- **2026-12-16 (Session 3):** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES x/4` ledger modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `HOLDS`: `100% / 68% / 27%`).
+- **2026-12-16 (Session 1):** Bootstrap, Drive, Supabase clock, 9×9 slice, 10 tests, sweep `99% / 67% / 29%`, PR #2.
+- **2026-12-16 (Session 2):** Constraints locked; clock verified; seed 43 fixed; wet boots + chalk/cairn; Node #1 (`16/16`, `100% / 59% / 20%`).
+- **2026-12-16 (Session 3):** Nodes #2–#4, `EDGES x/4`, `PLAYTEST.md`, sweep counters (`22/22`, `100% / 68% / 27%`). PR #2 merged (`2d184b4`).
+- **2026-12-16 (Session 4):** Node #5, push-your-luck `Salt` descent + `BANK`, `sweep.js` v0.2.0, `economy.test.js`, `STORE-DRAFT.md` (`25/25`, `HOLDS`), PR #6 opened.
+- **2026-12-16 (Session 5):** Depth 05 `THE BELL-WELL`, Clerk's Ledger victory receipt, mute-default Web Audio foley, `sweep.js` v0.2.1 (`endingCheck`), `tests/ending.test.js` (`28/28`, `HOLDS`), clock verified at `6` beats (`07:30 UTC`).
+- **2026-12-16 (Session 6):** `320px` header polish, silent micro-shake + brass/rust rim flash (`prefers-reduced-motion` aware), underlined chalk contrast, `tests/wiring.test.js` (DOM/import/offline/purity audit, `31/31` pass), `PLAYTEST.md` & `STORE-DRAFT.md` updated.
