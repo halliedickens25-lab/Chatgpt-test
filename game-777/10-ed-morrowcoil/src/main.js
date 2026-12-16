@@ -1,20 +1,31 @@
-import { EXIT, ROOM, START, isAtExit, stepRoom } from './room.js';
+import {
+  EXIT, NODE_NAME, ROOM, SEAM, SHORTCUT, START, isAtExit, isStuck,
+  resolveRememberedSeam, revealShortcut, stepRoom, tileKey,
+} from './room.js';
 
 const roomElement = document.querySelector('#room');
 const statusElement = document.querySelector('#status');
 const stepsElement = document.querySelector('#steps');
-let player = { ...START };
-let steps = 0;
-let finished = false;
+let player;
+let visited;
+let room;
+let steps;
+let shortcutOpen;
+let finished;
+let failed;
 
 function draw() {
   roomElement.replaceChildren();
-  roomElement.style.setProperty('--cols', String(ROOM[0].length));
-  ROOM.forEach((row, y) => {
+  roomElement.style.setProperty('--cols', String(room[0].length));
+  room.forEach((row, y) => {
     [...row].forEach((cell, x) => {
       const tile = document.createElement('span');
+      const key = tileKey(x, y);
       tile.className = `tile ${cell === '#' ? 'wall' : 'floor'}`;
+      if (visited.has(key) && !(x === player.x && y === player.y)) tile.classList.add('trail');
       if (x === EXIT.x && y === EXIT.y) tile.classList.add('exit');
+      if (x === SEAM.x && y === SEAM.y) tile.classList.add('seam');
+      if (x === SHORTCUT.x && y === SHORTCUT.y && shortcutOpen) tile.classList.add('opened');
       if (x === player.x && y === player.y) {
         tile.classList.add('player');
         const sprite = document.createElement('i');
@@ -27,27 +38,50 @@ function draw() {
 }
 
 function walk(direction) {
-  if (finished) return;
-  const next = stepRoom(ROOM, player.x, player.y, direction);
+  if (finished || failed) return;
+  const previous = player;
+  const next = stepRoom(room, player.x, player.y, direction, visited);
   if (next.x === player.x && next.y === player.y) return;
+
   player = next;
   steps += 1;
+  visited.add(tileKey(player.x, player.y));
   stepsElement.textContent = String(steps).padStart(2, '0');
+
+  const triggered = resolveRememberedSeam({
+    atSeam: player.x === SEAM.x && player.y === SEAM.y,
+    enteredFromWest: previous.y === SEAM.y && previous.x === SEAM.x - 1,
+    evenStep: steps % 2 === 0,
+  });
+  if (triggered) {
+    shortcutOpen = true;
+    room = revealShortcut(room);
+    statusElement.textContent = `${NODE_NAME}: a fresh passage opens to the east.`;
+  }
+
   if (isAtExit(player.x, player.y)) {
     finished = true;
-    statusElement.textContent = `Door found in ${steps} steps. This room is yours to cross again.`;
+    statusElement.textContent = `Door found in ${steps} steps. The room is yours to cross again.`;
     statusElement.classList.add('won');
+  } else if (isStuck(room, player.x, player.y, visited)) {
+    failed = true;
+    statusElement.textContent = 'No fresh floor remains. Reset and try another route.';
+    statusElement.classList.add('failed');
   }
   draw();
 }
 
 function reset() {
   player = { ...START };
+  visited = new Set([tileKey(START.x, START.y)]);
+  room = [...ROOM];
   steps = 0;
+  shortcutOpen = false;
   finished = false;
+  failed = false;
   stepsElement.textContent = '00';
-  statusElement.textContent = 'One room. One verb. Find the pale doorway.';
-  statusElement.classList.remove('won');
+  statusElement.textContent = 'Each tile gets one step. Reach the pale doorway.';
+  statusElement.classList.remove('won', 'failed');
   draw();
 }
 
@@ -71,4 +105,4 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-draw();
+reset();

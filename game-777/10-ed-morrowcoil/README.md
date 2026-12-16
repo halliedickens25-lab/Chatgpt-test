@@ -1,6 +1,6 @@
 # MORROWCOIL — Edition 10
 
-A web-first, touch-first first-room prototype: find the open doorway using only **walk**.
+A web-first, touch-first first-room prototype: use only **walk**; each floor tile closes after one entry. Find the open doorway, and watch for **The Remembered Seam**.
 
 ## Run
 
