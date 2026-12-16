@@ -15,6 +15,8 @@ Open the preview URL (the local server listens on port `4176` and binds to `0.0.
 - Tap the large direction buttons, or swipe the table with one thumb.
 - Desktop fallback: arrow keys or `WASD`.
 - Reach the mint rack. Touching the coral Marker fouls the run; tap **TAKE THE BREAK** to retry.
+- From a diamond cushion, rolling into a rail banks two squares clockwise if both are open.
+- **Free Cushion:** your first banked roll while the Marker is at either end of its lap makes it hold for one beat.
 - No sound is used or needed.
 
 ## Verify
@@ -23,4 +25,4 @@ Open the preview URL (the local server listens on port `4176` and binds to `0.0.
 npm test
 ```
 
-All game rules are deterministic and live in `src/game.js`; rendering and input are in `src/main.js`.
+All rules are deterministic: turn resolution is in `src/game.js`, the cushion rule is in `src/maze.js`, and the authored edge is in `src/edges.js`; rendering and input are in `src/main.js`.

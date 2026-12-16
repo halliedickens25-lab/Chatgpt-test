@@ -90,6 +90,7 @@ test('caught and won states are frozen until a clean retry', () => {
   assert.deepEqual(restarted, createGame());
   assert.equal(restarted.status, 'playing');
   assert.equal(restarted.rolls, 0);
+  assert.equal(restarted.freeCushionUsed, false);
 });
 
 test('identical input sequences produce identical states', () => {

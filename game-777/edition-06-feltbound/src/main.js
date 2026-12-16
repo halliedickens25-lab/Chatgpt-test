@@ -9,6 +9,7 @@ import {
   resetGame,
   roll,
 } from './game.js';
+import { isBankPad } from './maze.js';
 
 const canvas = document.querySelector('#table');
 const context = canvas.getContext('2d', { alpha: false });
@@ -26,6 +27,7 @@ const COLORS = {
   lime: '#d7f06b',
   coral: '#ff7664',
   mint: '#79e0c6',
+  cushion: '#c196ff',
   paper: '#f1e9d4',
   track: '#574961',
 };
@@ -52,6 +54,14 @@ function drawTile(x, y) {
   context.fillRect(px, py, TILE, TILE);
   context.fillStyle = COLORS.clothMark;
   context.fillRect(px + ((x + y) % 2 ? 3 : 11), py + 7, 1, 1);
+  if (isBankPad({ x, y })) {
+    context.fillStyle = COLORS.cushion;
+    context.fillRect(px + 7, py + 3, 2, 2);
+    context.fillRect(px + 5, py + 5, 6, 2);
+    context.fillRect(px + 3, py + 7, 10, 2);
+    context.fillRect(px + 5, py + 9, 6, 2);
+    context.fillRect(px + 7, py + 11, 2, 2);
+  }
 }
 
 function drawMarkerTrack() {
@@ -120,7 +130,7 @@ function render() {
   dpad.hidden = ended;
   retryButton.hidden = !ended;
   retryButton.textContent = game.status === 'won' ? 'RACK AGAIN' : 'TAKE THE BREAK';
-  canvas.setAttribute('aria-label', `Maze table. ${game.status}. ${game.message} Rolls: ${game.rolls}.`);
+  canvas.setAttribute('aria-label', `Maze table. ${game.status}. Diamond pads bank two squares clockwise on railward rolls. ${game.message} Rolls: ${game.rolls}.`);
 }
 
 function makeRoll(direction) {

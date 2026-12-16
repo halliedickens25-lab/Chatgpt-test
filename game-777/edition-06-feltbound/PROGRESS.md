@@ -4,7 +4,7 @@
 
 ## Snapshot
 
-- **Status:** Session 1 slice built — one portrait room, one verb (**ROLL**), one enemy (**the Marker**), one failure (**FOULED**), and one finish (**RACKED**); deterministic tests included.
+- **Status:** Session 2 complete — Table One is playable with a tested maze rule and the first named edge-decision node; `npm test` is **16/16 green**.
 - **One-sentence pitch:** FELTBOUND is a portrait pixel-art maze RPG about a living billiard ball rolling through a locked tournament hall while the Marker patrols the centre seam.
 - **Repo:** `game-777/edition-06-feltbound/`
 - **Drive:** `edition-06-feltbound` (`1ZFMPYGS0FCOMAWg1wj_WcubCK0-AcR_G`)
@@ -29,20 +29,22 @@ Aim to ship something loved by a few hundred people. Revenue is a consequence, n
 ## Done
 
 - **2026-12-16 — Session 1:** Created the edition folder in Drive and this isolated repo folder; built the first room, touch D-pad and swipe controls, keyboard fallback, and a deterministic rules test suite.
-- The board is 9×13. The player rolls one tile at a time. The Marker follows a fixed four-position lap; the rack is the exit. A rail blocks a roll without spending a turn.
-- Added `README.md`, `PROGRESS.md`, `SUB_AGENT_TASKS.md`, and this edition-only decision log.
-- Verification: `npm test` — **8/8 passed**; `node --check` passed for `src/game.js`, `src/main.js`, and `server.js`; the static server bound to `0.0.0.0:4176` and returned the page, game module, and stylesheet successfully.
+- **2026-12-16 — Session 2:** Added the **Clockwise Cushion** maze rule and the **Free Cushion** edge node, drew the diamond pads into the room, and integrated both into play.
+- Table One is 9×13. The player uses one verb (**ROLL**); the Marker follows a fixed four-position lap; the mint rack is the exit. Normal rail bumps do not spend a turn.
+- **Clockwise Cushion:** From a diamond cushion, a roll into a rail banks two squares clockwise when both squares are open.
+- **Free Cushion:** On the first banked roll while the Marker is at either end of its lap, it holds still for one beat.
+- **Verification:** `npm test` — **16/16 passed**, including the 32-state maze-rule table, the 8-state edge-node table, and a complete safe route; `node --check` passed for `src/game.js`, `src/maze.js`, `src/edges.js`, `src/main.js`, and `server.js`.
 
 ## In flight
 
-- Initial code and tests are ready for a real phone playtest; physical-device feel has not been verified.
-- No maze rule or named edge-decision node is committed yet.
-- No Supabase project, scheduled workflow, or autonomous sweep exists for this edition. Session 1 stays small; no clock can wake an agent session.
+- The integrated rule slice is ready for a real phone playtest; physical-device feel has not been verified.
+- The three additional Session 3 nodes are not designed or built yet.
+- No Supabase project, scheduled workflow, or autonomous sweep exists for this edition. No clock can wake an agent session.
 
 ## Next up
 
-1. **Session 2:** Decide the maze rule and ship the first named edge-decision node; keep it to one sentence and pin every finite input state with tests.
-2. **Session 3:** Add three more nodes only after the first holds; observe a ten-minute phone playtest and record what was felt, not what was said.
+1. **Session 3:** Add three more named nodes only if the current rule reads clearly; keep each to one sentence and pin every finite input state.
+2. Observe a ten-minute portrait phone playtest; write down what was felt, not what was said. Do not add RPG progression before that gate.
 3. Validate the arcade-only path and RPG-only path separately before adding progression.
 4. Keep genre shifts for the last 20% and give each a diegetic reason.
 5. Consider a silent balance sweep only after a real balance question exists; any workflow must be edition-scoped and will not run on schedule until merged to `main`.
@@ -51,7 +53,7 @@ Aim to ship something loved by a few hundred people. Revenue is a consequence, n
 ## Blockers
 
 - No physical phone or stranger playtest has happened yet.
-- The Marker’s simple patrol is a prototype, not a validated difficulty curve.
+- The Marker’s simple patrol and the bank-shot signifier are prototypes, not validated difficulty/readability.
 
 ## Decisions with reasons
 
@@ -60,16 +62,18 @@ Aim to ship something loved by a few hundred people. Revenue is a consequence, n
 | 2026-12-16 | Edition number **06** | Drive already contains Editions 01–05 (including two separate Edition 05 drafts), so 06 is the next unused number; all existing folders and projects remain untouched. |
 | 2026-12-16 | Working title **FELTBOUND** | A distinct billiard-hall setting and visual identity, not a description or extension of an earlier edition. |
 | 2026-12-16 | One verb is **ROLL** | A natural one-input action for the protagonist and easy to read through large touch controls. |
-| 2026-12-16 | Fixed Marker lap and a safe upper route | The enemy stays legible and deterministic; the first room is winnable without a tutorial. |
+| 2026-12-16 | **Clockwise Cushion** banks two squares from marked pads | A railward input becomes a route choice; the two-square displacement makes the bank a meaningful shortcut rather than a renamed single step. |
+| 2026-12-16 | **Free Cushion** spends once when a banked roll coincides with the Marker at a lap endpoint | The small authored edge creates a deterministic “free beat” without adding a new verb or persistent service. |
 | 2026-12-16 | 8-week deadline | Matches the stated 8 hours/week and the brief’s 6–10 week scope. |
-| 2026-12-16 | No clock/workflow during Session 1 | The session-one build order says room, docs, and tests only; autonomy would not wake an agent and is premature before a balance sweep exists. |
+| 2026-12-16 | No clock/workflow yet | The current build order prioritizes room, rules, tests, then human play; autonomy would not wake an agent. |
 
 ## Known rough edges
 
-- Art is deliberately simple pixel blocks; no animation, audio, inventory, progression, or genre shift.
-- Only Table One exists. The alternate route and Marker timing need observation with a real thumb.
-- No human playtest has validated the word “Marker,” the rack signifier, or the retry flow.
+- Art is deliberately simple pixel blocks; no animation, audio, inventory, RPG progression, or genre shift.
+- Only Table One exists. The alternate route, two-square bank and Marker timing need observation with a real thumb.
+- No human playtest has validated the words “Marker” or “diamond cushion,” the rack signifier, or the retry flow.
 
 ## Dated log
 
 - **2026-12-16 — Session 1:** Edition census, isolated Drive/repo folders, room prototype, touch-first controls, tests, and handoff state. No other edition or root file changed.
+- **2026-12-16 — Session 2:** Added Clockwise Cushion and Free Cushion; exhaustively tested the maze rule and node; integrated the rule into the visible room. Physical playtest remains outstanding.
