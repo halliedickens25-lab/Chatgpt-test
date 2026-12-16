@@ -18,21 +18,23 @@ test('THE WICK ROAD: walking burns wick in proportion to distance', () => {
   assert.equal(g.wick, WICK_MAX - 48 * WICK_PER_PX);
 });
 
-test('THE WICK ROAD: standing still is free — the Hollow is not', () => {
+test('THE WICK ROAD: standing still is free while the Hollow is far — the Hollow is not', () => {
   const g = createGame();
   start(g);
+  g.player.x = 216; // far corner, outside the Hollow's earshot
+  g.player.y = 24;
   for (let i = 0; i < 10; i++) step(g, 0.1, { dx: 0, dy: 0 });
   assert.equal(g.wick, WICK_MAX);
   assert.ok(Math.abs(g.hollow.x - 88) < 1e-9); // it kept patrolling
 });
 
-test('THE WICK ROAD: pushing against a wall is free — only distance costs', () => {
+test('THE WICK ROAD: pushing against a wall burns nothing but the silence — only distance costs', () => {
   const g = createGame();
   start(g);
-  g.player.x = 80;
-  g.player.y = 40; // against the west pillar block
-  for (let i = 0; i < 10; i++) step(g, 0.1, { dx: -1, dy: 0 });
-  assert.equal(g.player.x, 80);
+  g.player.x = 216; // against the east wall, far from the patrol line
+  g.player.y = 24;
+  for (let i = 0; i < 10; i++) step(g, 0.1, { dx: 1, dy: 0 });
+  assert.equal(g.player.x, 216); // blocked
   assert.equal(g.wick, WICK_MAX);
 });
 
@@ -60,6 +62,7 @@ test('THE WICK ROAD: the door pays out a full tank when the Hollow is far', () =
   step(g, 0.2, { dx: 0, dy: 1 }); // onto the door tile
   assert.equal(g.state, 'open');
   assert.equal(g.tithe, false);
+  assert.equal(g.titheCut, 0);
   assert.equal(g.wick, WICK_MAX);
 });
 

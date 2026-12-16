@@ -153,9 +153,14 @@ function render() {
   ctx.fillStyle = P.lantern;
   ctx.fillRect(bx + 5, by + 3, 2, 2);
 
-  // Enemy: the Hollow.
+  // Enemy: the Hollow. When it hunts (THE GUTTERING) it wears a red edge —
+  // it is not a body, and the walls mean nothing to it.
   const hx = Math.round(game.hollow.x) - 4;
   const hy = Math.round(game.hollow.y) - 5;
+  if (game.hunting) {
+    ctx.fillStyle = P.eye;
+    ctx.fillRect(hx - 1, hy - 1, 10, 12);
+  }
   ctx.fillStyle = P.hollow;
   ctx.fillRect(hx, hy, 8, 10);
   ctx.fillStyle = P.eye;
