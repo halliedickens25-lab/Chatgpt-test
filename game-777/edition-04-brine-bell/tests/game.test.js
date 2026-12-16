@@ -252,6 +252,42 @@ test('The Sluice Bargain stuns Dredger, dries boots, and opens exit when pin pul
   assert.deepEqual({ x: res.dredger.x, y: res.dredger.y }, { x: 1, y: 3 });
 });
 
+test('The Toll of the Dry Boot claims half Salt, grants 2 silent dry steps, and breaks on splash', () => {
+  const g = createGame(0, null, { saltCarried: 3 });
+  const dryAtPin = {
+    ...g,
+    echo: 1,
+    wetTurns: 0,
+    player: { x: 1, y: 5 },
+    dredger: { x: 4, y: 1, facing: 'down', lastStride: 0 },
+  };
+  const paid = stepPlayer(dryAtPin, 'up').state; // pulls pin at (1, 4)
+  assert.equal(paid.tollDryBootUsed, true);
+  assert.equal(paid.tollPaid, 2); // ceil(3/2)
+  assert.equal(paid.saltCarried, 1);
+  assert.equal(paid.silentGrace, 2);
+  assert.equal(paid.echo, 0);
+  assert.equal(paid.lastEvent.nodeId, 'the-toll-of-the-dry-boot');
+  assert.deepEqual({ x: paid.dredger.x, y: paid.dredger.y }, { x: 4, y: 1 });
+
+  // First silent dry step (1, 3): echo stays 0, Dredger motionless.
+  const h1 = stepPlayer(paid, 'up').state;
+  assert.equal(h1.silentGrace, 1);
+  assert.equal(h1.echo, 0);
+  assert.equal(h1.lastEvent.silentStep, true);
+  assert.equal(h1.dredger.lastStride, 0);
+
+  // Second silent dry step (1, 2): echo stays 0, Dredger motionless.
+  const h2 = stepPlayer(h1, 'up').state;
+  assert.equal(h2.silentGrace, 0);
+  assert.equal(h2.echo, 0);
+  assert.equal(h2.dredger.lastStride, 0);
+
+  // Third dry step (1, 1): grace spent, echo resumes at 1.
+  const normal = stepPlayer(h2, 'up').state;
+  assert.equal(normal.echo, 1);
+});
+
 test('persistent chamber memory copies cleanly without mutating caller input', () => {
   const mem = { chalk: ['4,7', '3,7'], deathAt: { x: 3, y: 6 } };
   const g = createGame(0, mem);

@@ -1,6 +1,6 @@
 {
   "generatedBy": "game-777/edition-04-brine-bell/scripts/sweep.js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "chambers": 100,
   "verdict": "HOLDS",
   "problems": [],
@@ -15,7 +15,8 @@
         "the-hollow-answer": 35,
         "twice-rung": 0,
         "salt-drunk": 61,
-        "the-sluice-bargain": 36
+        "the-sluice-bargain": 36,
+        "the-toll-of-the-dry-boot": 0
       },
       "lossReasons": {},
       "earliestLoss": null
@@ -30,7 +31,8 @@
         "the-hollow-answer": 43,
         "twice-rung": 0,
         "salt-drunk": 43,
-        "the-sluice-bargain": 28
+        "the-sluice-bargain": 28,
+        "the-toll-of-the-dry-boot": 0
       },
       "lossReasons": {
         "caught": 27,
@@ -51,7 +53,8 @@
         "the-hollow-answer": 39,
         "twice-rung": 0,
         "salt-drunk": 48,
-        "the-sluice-bargain": 12
+        "the-sluice-bargain": 12,
+        "the-toll-of-the-dry-boot": 0
       },
       "lossReasons": {
         "timeout": 5,
@@ -62,6 +65,19 @@
         "reason": "timeout"
       }
     }
+  },
+  "retryCheck": {
+    "chambers": 100,
+    "wins": 72,
+    "winRate": 0.72,
+    "twiceRungHits": 99
+  },
+  "carriedSaltCheck": {
+    "chambers": 100,
+    "initialSalt": 2,
+    "wins": 73,
+    "winRate": 0.73,
+    "tollDryBootHits": 66
   },
   "when": "local"
 }

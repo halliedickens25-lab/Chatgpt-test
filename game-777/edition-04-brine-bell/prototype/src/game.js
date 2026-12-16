@@ -13,11 +13,12 @@
  *   - Persistent chamber memory ({ chalk, deathAt }) lets prior runs mark the
  *     salt without mutating input state or touching storage here.
  *
- * Authored edge-decision nodes wired here (see prototype/src/nodes.js):
+ * Five-node spine wired here (see prototype/src/nodes.js):
  *   1. The Hollow Answer
  *   2. Twice-Rung
  *   3. Salt-Drunk
  *   4. The Sluice Bargain
+ *   5. The Toll of the Dry Boot
  */
 import { buildRoom, cloneRoom, tileAt, TILE } from './room.js';
 import {
@@ -25,6 +26,7 @@ import {
   evaluateTwiceRung,
   evaluateSaltDrunk,
   evaluateSluiceBargain,
+  evaluateTollDryBoot,
   selectChalkDecoy,
 } from './nodes.js';
 
@@ -51,9 +53,11 @@ function normalizeMemory(memory) {
   return { chalk, deathAt };
 }
 
-export function createGame(seed = 0, memory = null) {
+export function createGame(seed = 0, memory = null, options = null) {
   const room = buildRoom(seed);
   const startKey = `${room.playerStart.x},${room.playerStart.y}`;
+  const rawSalt = options && Number.isFinite(options.saltCarried) ? Math.floor(options.saltCarried) : 0;
+  const saltCarried = Math.max(0, rawSalt);
   return {
     room,
     seed: room.seed,
@@ -67,7 +71,10 @@ export function createGame(seed = 0, memory = null) {
     },
     echo: 0, // 0 = silent, 1 = armed (moves on next dry step)
     wetTurns: 0, // remaining dry steps before soaked boots dry out
+    silentGrace: 0, // remaining silent dry steps granted by The Toll of the Dry Boot
     brineStreak: 0, // consecutive brine splashes
+    saltCarried, // unbanked Salt carried into this chamber
+    tollPaid: 0, // Salt spent in this chamber (0 or ceil(saltCarried/2))
     pinPulled: false,
     steps: 0,
     splashes: 0,
@@ -76,6 +83,7 @@ export function createGame(seed = 0, memory = null) {
     twiceRungUsed: false,
     saltDrunkUsed: false,
     sluiceBargainUsed: false,
+    tollDryBootUsed: false,
     nodesTriggered: [],
     dampTiles: [],
     memory: normalizeMemory(memory),
@@ -83,6 +91,7 @@ export function createGame(seed = 0, memory = null) {
       type: 'start',
       splashed: false,
       wetStep: false,
+      silentStep: false,
       pulledPin: false,
       dredgerMoved: 0,
       rippleAt: null,
@@ -287,6 +296,7 @@ export function stepPlayer(currentState, dirName) {
       type: 'node',
       splashed,
       wetStep: false,
+      silentStep: false,
       pulledPin: true,
       dredgerMoved: 0,
       rippleAt: { x: nx, y: ny },
@@ -294,6 +304,39 @@ export function stepPlayer(currentState, dirName) {
       nodeId: bargain.nodeId,
       nodeName: bargain.name,
       message: bargain.message,
+      toothAt: null,
+    };
+    return { state: next, accepted: true };
+  }
+
+  // Node 5: "The Toll of the Dry Boot" — dry pin pull with >= 2 unbanked Salt.
+  const toll = evaluateTollDryBoot({
+    alreadyTriggered: next.tollDryBootUsed,
+    pulledPin,
+    wetTurnsBefore,
+    splashed,
+    saltCarried: next.saltCarried,
+  });
+  if (toll.triggered) {
+    next.tollDryBootUsed = true;
+    next.nodesTriggered.push(toll.nodeId);
+    next.tollPaid += toll.tollPaid;
+    next.saltCarried = toll.saltNext;
+    next.silentGrace = toll.silentGrace;
+    next.echo = 0;
+    next.dredger.lastStride = 0;
+    next.lastEvent = {
+      type: 'node',
+      splashed: false,
+      wetStep: false,
+      silentStep: true,
+      pulledPin: true,
+      dredgerMoved: 0,
+      rippleAt: { x: nx, y: ny },
+      snagged: false,
+      nodeId: toll.nodeId,
+      nodeName: toll.name,
+      message: toll.message,
       toothAt: null,
     };
     return { state: next, accepted: true };
@@ -331,9 +374,10 @@ export function stepPlayer(currentState, dirName) {
     return { state: next, accepted: true };
   }
 
-  // Acoustic + wet-boots rule + Nodes 2 & 3.
+  // Acoustic + wet-boots rule + silentGrace + Nodes 2 & 3.
   let strideBudget = 0;
   let wetStep = false;
+  let silentStep = false;
   let enemyTarget = next.player;
   let activeNode = null;
   let rippleAt = splashed || pulledPin ? { x: nx, y: ny } : null;
@@ -341,6 +385,7 @@ export function stepPlayer(currentState, dirName) {
   if (splashed) {
     next.splashes += 1;
     next.wetTurns = WET_BOOTS_TURNS;
+    next.silentGrace = 0; // splashing breaks the hush
     next.echo = 0;
     strideBudget = 2;
 
@@ -396,6 +441,12 @@ export function stepPlayer(currentState, dirName) {
     if (!next.dampTiles.includes(visitKey)) {
       next.dampTiles.push(visitKey);
     }
+  } else if (currentState.silentGrace > 0) {
+    // Toll hush: silent dry step leaves echo at 0 and Dredger motionless.
+    silentStep = true;
+    next.silentGrace = currentState.silentGrace - 1;
+    next.echo = 0;
+    strideBudget = 0;
   } else {
     next.echo += 1;
     if (next.echo >= 2) {
@@ -458,6 +509,7 @@ export function stepPlayer(currentState, dirName) {
                 : 'step',
     splashed,
     wetStep,
+    silentStep,
     pulledPin,
     dredgerMoved: moved,
     rippleAt,
@@ -479,6 +531,6 @@ export function previewDredgerIntent(state) {
     y: step.y,
     facing: step.facing,
     blocked: !step.moved,
-    armed: state.echo === 1 || state.wetTurns > 0,
+    armed: state.silentGrace === 0 && (state.echo === 1 || state.wetTurns > 0),
   };
 }

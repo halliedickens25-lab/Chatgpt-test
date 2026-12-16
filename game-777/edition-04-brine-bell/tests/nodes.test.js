@@ -7,17 +7,19 @@ import {
   evaluateTwiceRung,
   evaluateSaltDrunk,
   evaluateSluiceBargain,
+  evaluateTollDryBoot,
   selectChalkDecoy,
 } from '../prototype/src/nodes.js';
 import { buildRoom } from '../prototype/src/room.js';
 
-test('catalog defines all 4 Session 2-3 named nodes in one sentence each', () => {
-  assert.equal(NODE_CATALOG.length, 4);
+test('catalog defines all 5 named edge-decision nodes in one sentence each', () => {
+  assert.equal(NODE_CATALOG.length, 5);
   const expectedIds = [
     NODE_IDS.HOLLOW_ANSWER,
     NODE_IDS.TWICE_RUNG,
     NODE_IDS.SALT_DRUNK,
     NODE_IDS.SLUICE_BARGAIN,
+    NODE_IDS.TOLL_DRY_BOOT,
   ];
   assert.deepEqual(
     NODE_CATALOG.map((n) => n.id),
@@ -26,7 +28,6 @@ test('catalog defines all 4 Session 2-3 named nodes in one sentence each', () =>
   for (const node of NODE_CATALOG) {
     assert.ok(node.name.length > 0);
     assert.equal(node.oneSentence.trim().endsWith('.'), true);
-    // Strict one-sentence rule check: no internal sentence breaks
     assert.equal(node.oneSentence.split('. ').length, 1);
   }
 });
@@ -195,6 +196,42 @@ test('Node 4 (The Sluice Bargain) — exhaustive 8-case truth table', () => {
           assert.equal(res.nodeId, NODE_IDS.SLUICE_BARGAIN);
           assert.equal(res.echoNext, 0);
           assert.equal(res.wetTurnsNext, 0);
+        }
+      }
+    }
+  }
+});
+
+test('Node 5 (The Toll of the Dry Boot) — exhaustive 32-case truth table & ceil half math', () => {
+  for (const alreadyTriggered of [false, true]) {
+    for (const pulledPin of [false, true]) {
+      for (const wetTurnsBefore of [0, 1]) {
+        for (const splashed of [false, true]) {
+          for (const saltCarried of [0, 1, 2, 5]) {
+            const res = evaluateTollDryBoot({
+              alreadyTriggered,
+              pulledPin,
+              wetTurnsBefore,
+              splashed,
+              saltCarried,
+            });
+            const expected =
+              !alreadyTriggered &&
+              pulledPin &&
+              wetTurnsBefore === 0 &&
+              !splashed &&
+              saltCarried >= 2;
+            assert.equal(res.triggered, expected);
+            if (expected) {
+              assert.equal(res.nodeId, NODE_IDS.TOLL_DRY_BOOT);
+              assert.equal(res.tollPaid, Math.ceil(saltCarried / 2));
+              assert.equal(res.saltNext + res.tollPaid, saltCarried);
+              assert.equal(res.silentGrace, 2);
+            } else {
+              assert.equal(res.tollPaid, 0);
+              assert.equal(res.saltNext, saltCarried);
+            }
+          }
         }
       }
     }

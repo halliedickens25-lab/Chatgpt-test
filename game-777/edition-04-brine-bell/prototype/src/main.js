@@ -1,7 +1,8 @@
 /**
- * Browser harness for BRINE BELL (Session 2 — mobile portrait primary target).
+ * Browser harness for BRINE BELL (Session 4 — 5-node spine, mobile portrait).
  * Touch-first (swipe, tap relative to miner, thumb D-pad), keyboard secondary.
- * Persists chalk marks, death cairn, and Salt-Teeth locally in localStorage.
+ * Persists chalk marks, death cairn, unbanked/banked Salt, Salt-Teeth, and
+ * discovered edge decisions locally in localStorage.
  * Zero network calls, zero audio required, zero dependencies.
  */
 import { createGame, stepPlayer, previewDredgerIntent } from './game.js';
@@ -17,6 +18,7 @@ const roomBadge = document.getElementById('hud-room');
 const stepBadge = document.getElementById('hud-steps');
 const bootsBadge = document.getElementById('hud-boots');
 const pinBadge = document.getElementById('hud-pin');
+const saltBadge = document.getElementById('hud-salt');
 const teethBadge = document.getElementById('hud-teeth');
 const echoBadge = document.getElementById('hud-echo');
 const nodesBtn = document.getElementById('btn-nodes');
@@ -38,15 +40,18 @@ canvas.height = ROOM_SIZE * TILE_PX;
 function readStore() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { rooms: {}, teethTotal: 0, nodesSeen: [] };
+    if (!raw) {
+      return { rooms: {}, teethTotal: 0, saltBanked: 0, nodesSeen: [] };
+    }
     const parsed = JSON.parse(raw);
     return {
       rooms: parsed.rooms && typeof parsed.rooms === 'object' ? parsed.rooms : {},
       teethTotal: Number(parsed.teethTotal) || 0,
+      saltBanked: Number(parsed.saltBanked) || 0,
       nodesSeen: Array.isArray(parsed.nodesSeen) ? parsed.nodesSeen : [],
     };
   } catch {
-    return { rooms: {}, teethTotal: 0, nodesSeen: [] };
+    return { rooms: {}, teethTotal: 0, saltBanked: 0, nodesSeen: [] };
   }
 }
 
@@ -60,7 +65,8 @@ function writeStore(store) {
 
 let store = readStore();
 let seed = 0;
-let state = createGame(seed, store.rooms[String(seed)] || null);
+let saltCarried = 0; // unbanked push-your-luck Salt carried across chained clears
+let state = createGame(seed, store.rooms[String(seed)] || null, { saltCarried });
 let tick = 0;
 let rippleAge = 99;
 let pointerStart = null;
@@ -82,6 +88,11 @@ function recordRunMemory() {
       store.nodesSeen.push(nid);
     }
   }
+  if (state.status === 'cleared') {
+    saltCarried = state.saltCarried + 1;
+  } else if (state.status === 'caught') {
+    saltCarried = 0;
+  }
   writeStore(store);
 }
 
@@ -96,12 +107,18 @@ function openNodesModal() {
   nodesList.innerHTML = '';
   for (const node of NODE_CATALOG) {
     const li = document.createElement('li');
+    const title = document.createElement('strong');
+    const desc = document.createElement('span');
     if (seen.has(node.id)) {
       li.className = 'is-seen';
-      li.innerHTML = `<strong>${node.name}</strong><span>${node.oneSentence}</span>`;
+      title.textContent = node.name;
+      desc.textContent = node.oneSentence;
     } else {
-      li.innerHTML = `<strong>???</strong><span>Undiscovered edge condition</span>`;
+      title.textContent = '???';
+      desc.textContent = 'Undiscovered edge condition';
     }
+    li.appendChild(title);
+    li.appendChild(desc);
     nodesList.appendChild(li);
   }
   nodesModal.hidden = false;
@@ -114,26 +131,38 @@ function syncHud() {
   bootsBadge.classList.toggle('is-wet', state.wetTurns > 0);
   pinBadge.textContent = state.pinPulled ? 'OPEN' : 'LOCK';
   pinBadge.classList.toggle('is-open', state.pinPulled);
+  saltBadge.textContent = `${state.status === 'cleared' ? saltCarried : state.saltCarried}/${store.saltBanked}`;
   teethBadge.textContent = String(store.teethTotal + state.teeth);
-  echoBadge.textContent = state.wetTurns > 0 ? 'LOUD' : state.echo === 1 ? '1/2' : '0/2';
+  echoBadge.textContent =
+    state.silentGrace > 0
+      ? `HUSH ${state.silentGrace}`
+      : state.wetTurns > 0
+        ? 'LOUD'
+        : state.echo === 1
+          ? '1/2'
+          : '0/2';
   renderNodesBadge();
 
   statusLine.classList.toggle('is-node', Boolean(state.lastEvent.nodeId));
 
   if (state.status === 'cleared') {
     recordRunMemory();
+    saltBadge.textContent = `${saltCarried}/${store.saltBanked}`;
     const nodeNote = state.nodesTriggered.length > 0 ? ` · ${state.nodesTriggered.length} EDGE` : '';
     statusLine.textContent = 'SLUICE CLEARED';
     overlayTitle.textContent = 'CLEARED';
-    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash${nodeNote}`;
-    primaryBtn.textContent = 'NEXT CHAMBER';
+    overlayMeta.textContent = `${state.steps} steps · ${saltCarried} unbanked Salt${nodeNote}`;
+    primaryBtn.textContent = 'DESCEND (+1 SALT)';
+    retryBtn.textContent = 'BANK SALT';
     overlay.hidden = false;
   } else if (state.status === 'caught') {
     recordRunMemory();
+    saltBadge.textContent = `0/${store.saltBanked}`;
     statusLine.textContent = 'DREDGER CAUGHT YOU';
     overlayTitle.textContent = 'CAUGHT';
-    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash · chalk saved`;
+    overlayMeta.textContent = `${state.steps} steps · unbanked lost · chalk saved`;
     primaryBtn.textContent = 'RETRY';
+    retryBtn.textContent = 'CHAMBER 00';
     overlay.hidden = false;
   } else {
     overlay.hidden = true;
@@ -141,6 +170,8 @@ function syncHud() {
       statusLine.textContent = state.lastEvent.message;
     } else if (state.lastEvent.splashed) {
       statusLine.textContent = 'SPLASH! LUNGE x2 · BOOTS WET';
+    } else if (state.lastEvent.silentStep) {
+      statusLine.textContent = `SILENT STEP (${state.silentGrace} LEFT)`;
     } else if (state.lastEvent.wetStep) {
       statusLine.textContent = 'WET PRINT — DREDGER STEPS';
     } else if (state.lastEvent.pulledPin) {
@@ -171,7 +202,7 @@ function handleMove(dir) {
 function loadRoom(nextSeed) {
   seed = nextSeed;
   savedEndState = false;
-  state = createGame(seed, store.rooms[String(seed)] || null);
+  state = createGame(seed, store.rooms[String(seed)] || null, { saltCarried });
   rippleAge = 99;
   syncHud();
 }
@@ -249,7 +280,17 @@ primaryBtn.addEventListener('click', () => {
   loadRoom(state.status === 'cleared' ? seed + 1 : seed);
 });
 
-retryBtn.addEventListener('click', () => loadRoom(seed));
+retryBtn.addEventListener('click', () => {
+  if (state.status === 'cleared') {
+    store.saltBanked += saltCarried;
+    saltCarried = 0;
+    writeStore(store);
+    loadRoom(0);
+  } else {
+    loadRoom(0);
+  }
+});
+
 resetTopBtn.addEventListener('click', () => loadRoom(seed));
 nextTopBtn.addEventListener('click', () => loadRoom(seed + 1));
 nodesBtn.addEventListener('click', openNodesModal);

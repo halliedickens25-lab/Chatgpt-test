@@ -6,8 +6,12 @@
  *   - Finite inputs, pure functions, deterministic, zero randomness.
  *   - Every node fits in one sentence; none may become an opaque system.
  *
- * Session 2 shipped #1 (The Hollow Answer).
- * Session 3 shipped #2-#4 (Twice-Rung, Salt-Drunk, The Sluice Bargain).
+ * Five-node spine (complete in Session 4):
+ *   1. The Hollow Answer     (Session 2)
+ *   2. Twice-Rung            (Session 3)
+ *   3. Salt-Drunk            (Session 3)
+ *   4. The Sluice Bargain    (Session 3)
+ *   5. The Toll of the Dry Boot (Session 4)
  */
 import { TILE, tileAt } from './room.js';
 
@@ -16,6 +20,7 @@ export const NODE_IDS = {
   TWICE_RUNG: 'twice-rung',
   SALT_DRUNK: 'salt-drunk',
   SLUICE_BARGAIN: 'the-sluice-bargain',
+  TOLL_DRY_BOOT: 'the-toll-of-the-dry-boot',
 };
 
 export const NODE_CATALOG = [
@@ -46,6 +51,13 @@ export const NODE_CATALOG = [
     session: 3,
     oneSentence:
       'When you pull the sluice pin while your boots are wet, the wet latch tolls loud enough to stun the Dredger for the turn, dries your boots, and resets echo to 0, once per chamber.',
+  },
+  {
+    id: NODE_IDS.TOLL_DRY_BOOT,
+    name: 'The Toll of the Dry Boot',
+    session: 4,
+    oneSentence:
+      'When you pull the sluice pin with dry boots while carrying 2 or more unbanked Salt, the dry gate claims half your Salt (rounded up) as toll and grants 2 silent dry steps where echo will not rise, once per chamber.',
   },
 ];
 
@@ -186,8 +198,6 @@ export function selectChalkDecoy(room, chalkKeys, playerAfter) {
 
 /**
  * Node 2: "Twice-Rung".
- * Pure finite check: triggers when dry-boot player hits echo 2 on a chalk mark
- * and a distinct walkable chalk decoy exists.
  */
 export function evaluateTwiceRung({
   alreadyTriggered,
@@ -226,7 +236,6 @@ export function evaluateTwiceRung({
 
 /**
  * Node 3: "Salt-Drunk".
- * Pure finite check: consecutive brine splash with an open, unoccupied bonus tile ahead.
  */
 export function evaluateSaltDrunk({
   alreadyTriggered,
@@ -263,7 +272,6 @@ export function evaluateSaltDrunk({
 
 /**
  * Node 4: "The Sluice Bargain".
- * Pure finite check: pulling the pin with wet boots stuns the Dredger and dries boots.
  */
 export function evaluateSluiceBargain({
   alreadyTriggered,
@@ -290,5 +298,50 @@ export function evaluateSluiceBargain({
     echoNext: 0,
     wetTurnsNext: 0,
     message: 'SLUICE BARGAIN — DREDGER STUNNED',
+  };
+}
+
+/**
+ * Node 5: "The Toll of the Dry Boot".
+ * Pure finite check: dry-boot pin pull with >= 2 unbanked Salt takes ceil(salt / 2)
+ * and grants 2 silent dry steps (echo stays 0, Dredger waits).
+ */
+export function evaluateTollDryBoot({
+  alreadyTriggered,
+  pulledPin,
+  wetTurnsBefore,
+  splashed,
+  saltCarried,
+}) {
+  const safeSalt = Number.isFinite(saltCarried) && saltCarried > 0 ? Math.floor(saltCarried) : 0;
+  const fires =
+    !alreadyTriggered &&
+    pulledPin &&
+    wetTurnsBefore === 0 &&
+    !splashed &&
+    safeSalt >= 2;
+
+  if (!fires) {
+    return {
+      triggered: false,
+      nodeId: null,
+      name: null,
+      tollPaid: 0,
+      saltNext: safeSalt,
+      silentGrace: 0,
+      message: null,
+    };
+  }
+
+  const tollPaid = Math.ceil(safeSalt / 2);
+  const saltNext = Math.max(0, safeSalt - tollPaid);
+  return {
+    triggered: true,
+    nodeId: NODE_IDS.TOLL_DRY_BOOT,
+    name: 'The Toll of the Dry Boot',
+    tollPaid,
+    saltNext,
+    silentGrace: 2,
+    message: `DRY BOOT TOLL -${tollPaid} SALT · 2 SILENT`,
   };
 }

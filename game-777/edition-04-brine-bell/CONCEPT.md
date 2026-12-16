@@ -26,7 +26,7 @@ Deep void `#0e1b24`, wet slate `#2b4152`, dry salt `#dcd5c1`, shallow brine `#2d
    - *Twice-Rung* **(built)** — Dry boots + old chalk mark + `echo` hits `2` → echo throws to farthest walkable old chalk mark, pulling the Dredger toward your past route.
    - *Salt-Drunk* **(built)** — Back-to-back brine splash with open tile ahead → bonus 1-tile slide forward while Dredger lunges at splash origin.
    - *The Sluice Bargain* **(built)** — Pull sluice pin with wet boots → wet latch stuns the Dredger for the turn, dries boots, resets `echo` to `0`.
-   - *The Toll of the Dry Boot* *(planned, gated on playtest)* — Dry boots + unbanked salt-debt at a dry gate → gate asks to flood your lane or claim half the debt.
+   - *The Toll of the Dry Boot* **(built)** — Pull sluice pin dry-booted with `>= 2` unbanked Salt → spends `ceil(salt / 2)` as toll, grants `2` silent dry steps (`echo = 0`, Dredger waits).
 3. **Dual path (later):** Pure arcade descent (ignore tablets, 3-minute bursts) or deep RPG delve (6 verbs unlocked via relics, endlessly re-edged). Neither punishes the other.
 4. **Genre shifts (last 20%):** Driven by *who tells the floor* (a new narrator changes rules, camera, and verbs—diegetic, not a level select).
 5. **Monetization (honest):** Free complete web demo; $9.99–$14.99 base; optional $4.99 cosmetic brass-bell/palette pack; one later $6.99 expansion. Zero currencies, timers, or paid hints; 100% completable free.

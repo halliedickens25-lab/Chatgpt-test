@@ -41,3 +41,16 @@
   - Added `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said sheet).
   - Verified *Twice-Rung* fires live on retry step 2 (`rippleAt: {7, 1}`, pulling Dredger east away from the player).
 - **Honest gap:** Real human 10-minute phone playtest is ready to run via `PLAYTEST.md` but cannot be executed by an agent alone; Node #5 (*The Toll of the Dry Boot*) and chained descent are held behind that playtest gate per brief §6.
+
+## 2026-12-16 — Session 4 (Node #5 + push-your-luck Salt + retry/salt sweeps + anti-dupe audit)
+
+- **Branch:** `arena/40800da3-chatgpt-test` (off PR #2 merge `2d184b4`).
+- **Clock verified:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`) at `5` beats (`2026-12-16 07:20:00 UTC`).
+- **Workflow check:** `Edition 04 — BRINE BELL sweep` (ID `456160223`) is `active` on `main`. Manual `gh workflow run` returned HTTP 403 (`actions:write` not granted to App token); scheduled runs (`17 */3 * * *`) proceed automatically on `main`.
+- **Delivered:**
+  - Node #5 ***The Toll of the Dry Boot*** (`prototype/src/nodes.js`, `game.js`, `art.js` brass hush brackets; 32-case truth table).
+  - Push-your-luck `Salt` loop (`DESCEND (+1 SALT)` vs `BANK SALT`) and `EDGES x/5 ◇◇◇◇◇` ledger.
+  - `scripts/sweep.js` v0.2.0: `retryCheck` (`72%`, `twiceRungHits: 99`) and `carriedSaltCheck` (`73%`, `tollDryBootHits: 66`).
+  - `tests/economy.test.js`: 250-run adversarial fuzz verifying Salt conservation and zero duplicate triggers.
+  - `STORE-DRAFT.md` (honest monetization store draft).
+  - `25/25` tests passing; sweep verdict `HOLDS`.

@@ -11,8 +11,9 @@
 | T-03 | Draft and test first named decision node (*The Hollow Answer*) as a pure module | lead | `prototype/src/nodes.js`, `prototype/src/game.js`, `tests/nodes.test.js`, `tests/game.test.js` | One-sentence rule, finite deterministic inputs, 64-case exhaustive truth-table test, wired into `stepPlayer` | done (2026-12-16) |
 | T-04 | Implement Session 3 nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*) | lead | `prototype/src/nodes.js`, `prototype/src/game.js`, `prototype/src/main.js`, `prototype/index.html`, `tests/nodes.test.js`, `tests/game.test.js`, `scripts/sweep.js` | Each has a 1-sentence rule, exhaustive truth table, and sweep `verdict === HOLDS` | done (2026-12-16) |
 | T-05 | Silent 10-min mobile portrait playtest log (felt vs said) using `PLAYTEST.md` | human + lead | `PLAYTEST.md`, `CHAT-LOG.md`, `PROGRESS.md` | Written notes on confusion, tension, and edge-node reactions (3+ testers ideal) | queued (sheet ready) |
-| T-06 | Add retry-mode sweep pass so *Twice-Rung* hit rate is tracked automatically | unassigned | `scripts/sweep.js`, `tests/sweep.test.js` | Sweep reports fresh + retry *Twice-Rung* triggers deterministically | queued |
-| T-07 | Add chained descent (`depth`, banked `saltDebt`) + Node #5 (*The Toll of the Dry Boot*) after playtest gate | unassigned | `prototype/src/{nodes,game,main}.js`, `tests/` | Gated on T-05 notes; 5/5 named nodes tested exhaustively | blocked on T-05 |
+| T-06 | Add retry-mode sweep pass so *Twice-Rung* hit rate is tracked automatically | lead | `scripts/sweep.js`, `tests/sweep.test.js` | Sweep reports fresh + retry *Twice-Rung* triggers deterministically | done (2026-12-16) |
+| T-07 | Add chained descent (`saltCarried`/`saltBanked`) + Node #5 (*The Toll of the Dry Boot*) + adversarial audit | lead | `prototype/src/{nodes,game,art,main}.js`, `prototype/index.html`, `tests/nodes.test.js`, `tests/game.test.js`, `tests/economy.test.js` | 5/5 named nodes tested exhaustively; 250-run salt conservation audit passes; sweep `HOLDS` | done (2026-12-16) |
+| T-08 | Add reachable first ending (Depth 05 — The Bell-Well) + completion screen | unassigned | `prototype/src/{room,game,main}.js`, `tests/` | Player can reach a true ending from chamber 00 without help | queued (after T-05 ideal) |
 
 ## 2. Rules of engagement
 

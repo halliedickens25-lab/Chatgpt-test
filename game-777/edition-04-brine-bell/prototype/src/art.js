@@ -246,6 +246,19 @@ export function renderGame(ctx, state, intent, options = {}) {
   }
 
   const playerTile = room.tiles[state.player.y]?.[state.player.x];
+  // Brass hush brackets around player while Toll of the Dry Boot silences steps
+  if (state.silentGrace > 0 && state.status === 'playing') {
+    const px0 = state.player.x * TILE_PX;
+    const py0 = state.player.y * TILE_PX;
+    px(ctx, px0, py0, 0, 0, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 0, 0, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 13, 0, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 15, 0, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 0, 15, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 0, 13, 1, 3, PALETTE.brass);
+    px(ctx, px0, py0, 13, 15, 3, 1, PALETTE.brass);
+    px(ctx, px0, py0, 15, 13, 1, 3, PALETTE.brass);
+  }
   drawPlayer(
     ctx,
     state.player.x * TILE_PX,

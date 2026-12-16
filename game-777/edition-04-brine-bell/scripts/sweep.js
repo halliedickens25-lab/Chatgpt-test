@@ -74,11 +74,13 @@ function stateKey(state) {
     state.pinPulled ? 1 : 0,
     state.echo,
     state.wetTurns,
+    state.silentGrace > 0 ? 1 : 0,
     state.brineStreak > 0 ? 1 : 0,
     state.hollowAnswerUsed ? 1 : 0,
     state.twiceRungUsed ? 1 : 0,
     state.saltDrunkUsed ? 1 : 0,
     state.sluiceBargainUsed ? 1 : 0,
+    state.tollDryBootUsed ? 1 : 0,
   ].join('|');
 }
 
@@ -128,8 +130,8 @@ export function solveExact(seed, maxStates = 55000) {
   };
 }
 
-function playHeuristic(seed, mode, maxSteps = 52) {
-  let state = createGame(seed);
+function playHeuristic(seed, mode, maxSteps = 52, memory = null, options = null) {
+  let state = createGame(seed, memory, options);
   const visitCounts = new Map([[`${state.player.x},${state.player.y}|${state.pinPulled ? 1 : 0}`, 1]]);
 
   for (let turn = 0; turn < maxSteps && state.status === 'playing'; turn++) {
@@ -207,6 +209,8 @@ function playHeuristic(seed, mode, maxSteps = 52) {
     steps: state.steps,
     splashes: state.splashes,
     teeth: state.teeth,
+    visited: state.visited,
+    deathAt: state.status === 'caught' ? { x: state.player.x, y: state.player.y } : null,
     nodesTriggered: state.nodesTriggered,
     reason: state.status === 'playing' ? 'timeout' : state.status,
   };
@@ -225,6 +229,7 @@ export function runSweep(seedCount = 100) {
       'twice-rung': 0,
       'salt-drunk': 0,
       'the-sluice-bargain': 0,
+      'the-toll-of-the-dry-boot': 0,
     };
     let earliestLoss = null;
     const lossReasons = {};
@@ -258,6 +263,30 @@ export function runSweep(seedCount = 100) {
     };
   }
 
+  // Retry-mode check: replay each chamber with chalk + death cairn saved from attempt #1
+  // so retry-only node "Twice-Rung" is exercised continuously in automated sweeps.
+  let retryWins = 0;
+  let twiceRungHits = 0;
+  for (let seed = 0; seed < seedCount; seed++) {
+    const first = playHeuristic(seed, 'cautious');
+    const second = playHeuristic(seed, 'cautious', 52, {
+      chalk: first.visited,
+      deathAt: first.deathAt,
+    });
+    if (second.won) retryWins += 1;
+    if ((second.nodesTriggered || []).includes('twice-rung')) twiceRungHits += 1;
+  }
+
+  // Carried-salt descent check: enter each chamber with 2 unbanked Salt so
+  // "The Toll of the Dry Boot" is exercised continuously in automated sweeps.
+  let saltWins = 0;
+  let tollDryBootHits = 0;
+  for (let seed = 0; seed < seedCount; seed++) {
+    const res = playHeuristic(seed, 'cautious', 52, null, { saltCarried: 2 });
+    if (res.won) saltWins += 1;
+    if ((res.nodesTriggered || []).includes('the-toll-of-the-dry-boot')) tollDryBootHits += 1;
+  }
+
   const problems = [];
   if (results.sharp.winRate < 0.95) {
     problems.push(`sharp winRate ${results.sharp.winRate} < 0.95 (unsolvable seeds present)`);
@@ -274,11 +303,24 @@ export function runSweep(seedCount = 100) {
 
   return {
     generatedBy: 'game-777/edition-04-brine-bell/scripts/sweep.js',
-    version: '0.1.0',
+    version: '0.2.0',
     totalChambers: seedCount,
     verdict: problems.length === 0 ? 'HOLDS' : 'BROKEN',
     problems,
     byPilot: results,
+    retryCheck: {
+      chambers: seedCount,
+      wins: retryWins,
+      winRate: Number((retryWins / seedCount).toFixed(4)),
+      twiceRungHits,
+    },
+    carriedSaltCheck: {
+      chambers: seedCount,
+      initialSalt: 2,
+      wins: saltWins,
+      winRate: Number((saltWins / seedCount).toFixed(4)),
+      tollDryBootHits,
+    },
   };
 }
 
@@ -297,6 +339,8 @@ if (isMain) {
     verdict: report.verdict,
     problems: report.problems,
     byPilot: report.byPilot,
+    retryCheck: report.retryCheck,
+    carriedSaltCheck: report.carriedSaltCheck,
     when: process.env.GITHUB_RUN_ID ? `run ${process.env.GITHUB_RUN_ID}` : 'local',
   };
   fs.writeFileSync(path.join(reportsDir, 'sweep-summary.json'), JSON.stringify(summary, null, 2) + '\n');
