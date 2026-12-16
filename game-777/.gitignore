@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build / export output
+dist/
+build/
+out/
+export/
+*.exe
+*.pck
+*.apk
+*.aab
+*.ipa
+*.zip
+
+# Godot (used from milestone M2 onward)
+.godot/
+*.import
+.gdignore
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.local
+secrets/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs & coverage
+*.log
+npm-debug.log*
+coverage/
+.nyc_output/
+
+# Local playtest captures (never commit player data)
+playtest-captures/
+saves/
+
+# Continuity beacon output (local only, never committed)
+.beacon.log
+.beacon-latest

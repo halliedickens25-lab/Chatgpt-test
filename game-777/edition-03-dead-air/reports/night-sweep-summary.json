@@ -1,0 +1,42 @@
+{
+  "generatedBy": "scripts/night-sweep.js",
+  "version": 1,
+  "nights": 144,
+  "verdict": "HOLDS",
+  "problems": [],
+  "byPilot": [
+    {
+      "pilot": "sharp",
+      "nights": 48,
+      "wins": 48,
+      "winRate": 1,
+      "expected": 0.95,
+      "reasons": {},
+      "earliestLoss": null
+    },
+    {
+      "pilot": "human",
+      "nights": 48,
+      "wins": 48,
+      "winRate": 1,
+      "expected": 0.7,
+      "reasons": {},
+      "earliestLoss": null
+    },
+    {
+      "pilot": "sloppy",
+      "nights": 48,
+      "wins": 21,
+      "winRate": 0.438,
+      "expected": 0.15,
+      "reasons": {
+        "ON_AIR": 27
+      },
+      "earliestLoss": {
+        "seed": "sweep-sloppy-0010",
+        "atMs": 44368
+      }
+    }
+  ],
+  "when": "baseline 2026-12-16"
+}
