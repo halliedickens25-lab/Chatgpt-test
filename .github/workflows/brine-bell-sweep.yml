@@ -1,0 +1,72 @@
+# BRINE BELL — chamber sweep
+#
+# Lives at the repository root only because GitHub Actions reads workflows from
+# .github/workflows/. This workflow is strictly scoped to edition 04 under
+# game-777/edition-04-brine-bell/ and must never touch or govern any other edition.
+#
+# WHAT THIS IS
+#   Every three hours, runs npm test and scripts/sweep.js across 100 seeded
+#   chambers, then commits reports/sweep-summary.json only if the numbers moved.
+#
+# WHAT THIS IS NOT
+#   Not a notification system. Never opens issues, never emails, never fails the
+#   build over balance regressions. Balance breaks are recorded as data in JSON.
+#
+# NOTE
+#   GitHub executes schedule: triggers only on the default branch (main). Until
+#   the PR carrying this file is merged, the schedule is inert.
+#
+# HOW TO DISABLE
+#   Actions tab -> "Edition 04 — BRINE BELL sweep" -> Disable workflow.
+
+name: Edition 04 — BRINE BELL sweep
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edition-04-brine-bell-sweep
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: game-777/edition-04-brine-bell
+
+jobs:
+  sweep:
+    name: Test and sweep 100 chambers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit and sweep tests
+        run: npm test
+
+      - name: Run deterministic 100-chamber sweep
+        continue-on-error: true
+        run: node scripts/sweep.js 100
+
+      - name: Commit summary if changed
+        run: |
+          set -euo pipefail
+          git config user.name "brine-bell-clock"
+          git config user.email "clock@users.noreply.github.com"
+          git add reports/sweep-summary.json
+          if git diff --cached --quiet; then
+            echo "No balance change. Nothing to commit."
+            exit 0
+          fi
+          git commit -m "BRINE BELL sweep: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git push

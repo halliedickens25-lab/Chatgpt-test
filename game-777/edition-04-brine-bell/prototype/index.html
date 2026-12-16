@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>BRINE BELL</title>
+    <style>
+      :root {
+        --void: #0e1b24;
+        --slate: #2b4152;
+        --slate-hi: #3d586c;
+        --salt: #dcd5c1;
+        --brine: #2d6c92;
+        --foam: #f4f1e6;
+        --brass: #e3a83b;
+        --rust: #c84336;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--void);
+        color: var(--foam);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        touch-action: manipulation;
+        user-select: none;
+        overflow: hidden;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        height: 100dvh;
+        width: 100%;
+        max-width: 460px;
+        margin: 0 auto;
+        padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+
+      header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--brass);
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .chip-btn {
+        background: var(--slate);
+        color: var(--foam);
+        border: 2px solid var(--slate-hi);
+        padding: 5px 9px;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+
+      .chip-btn:active {
+        background: var(--brass);
+        color: var(--void);
+        border-color: var(--foam);
+      }
+
+      .hud {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .stat {
+        background: #142633;
+        border: 2px solid var(--slate);
+        padding: 4px 6px;
+        text-align: center;
+      }
+
+      .stat-label {
+        display: block;
+        font-size: 9px;
+        color: #93aebf;
+        letter-spacing: 0.12em;
+      }
+
+      .stat-val {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--foam);
+      }
+
+      .stat-val.is-open {
+        color: var(--brass);
+      }
+
+      .stat-val.is-wet {
+        color: #5998bd;
+      }
+
+      .sub-hud {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: #93aebf;
+        padding: 0 2px;
+      }
+
+      .sub-hud strong {
+        color: var(--foam);
+      }
+
+      .nodes-btn {
+        background: transparent;
+        color: var(--brass);
+        border: 1px solid var(--slate);
+        padding: 2px 6px;
+        font: inherit;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+
+      .nodes-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+      }
+
+      .nodes-list li {
+        background: #142633;
+        border: 1px solid var(--slate);
+        padding: 6px 8px;
+        font-size: 10px;
+        color: #93aebf;
+      }
+
+      .nodes-list li.is-seen {
+        border-color: var(--brass);
+        color: var(--salt);
+      }
+
+      .nodes-list strong {
+        display: block;
+        color: var(--brass);
+        margin-bottom: 2px;
+      }
+
+      .status-line.is-node {
+        color: var(--brass);
+      }
+
+      .stage {
+        position: relative;
+        width: min(100%, 50dvh);
+        aspect-ratio: 1 / 1;
+        border: 3px solid var(--slate);
+        background: var(--void);
+        flex-shrink: 0;
+      }
+
+      #game-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: -webkit-crisp-edges;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        touch-action: none;
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: rgba(14, 27, 36, 0.88);
+        padding: 16px;
+        text-align: center;
+      }
+
+      .overlay[hidden] {
+        display: none;
+      }
+
+      .overlay-title {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: var(--brass);
+      }
+
+      .overlay-meta {
+        font-size: 12px;
+        color: var(--salt);
+      }
+
+      .overlay-btns {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .action-btn {
+        background: var(--brass);
+        color: var(--void);
+        border: 2px solid var(--foam);
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+
+      .action-btn.secondary {
+        background: var(--slate);
+        color: var(--foam);
+        border-color: var(--slate-hi);
+      }
+
+      .status-line {
+        min-height: 18px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--salt);
+        text-align: center;
+      }
+
+      .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 62px);
+        grid-template-rows: repeat(2, 48px);
+        gap: 6px;
+        justify-content: center;
+      }
+
+      .dpad-btn {
+        background: var(--slate);
+        color: var(--foam);
+        border: 2px solid var(--slate-hi);
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .dpad-btn:active {
+        background: var(--brass);
+        color: var(--void);
+        border-color: var(--foam);
+      }
+
+      .dpad-up { grid-column: 2; grid-row: 1; }
+      .dpad-left { grid-column: 1; grid-row: 2; }
+      .dpad-down { grid-column: 2; grid-row: 2; }
+      .dpad-right { grid-column: 3; grid-row: 2; }
+
+      .legend {
+        display: flex;
+        gap: 12px;
+        font-size: 10px;
+        color: #93aebf;
+        letter-spacing: 0.06em;
+      }
+
+      .swatch {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 4px;
+        vertical-align: middle;
+        border: 1px solid var(--void);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div class="title">BRINE BELL</div>
+        <div class="top-actions">
+          <button id="btn-reset" class="chip-btn" type="button">RETRY</button>
+          <button id="btn-next" class="chip-btn" type="button">NEXT</button>
+        </div>
+      </header>
+
+      <section class="hud" aria-label="Status">
+        <div class="stat">
+          <span class="stat-label">ROOM</span>
+          <span id="hud-room" class="stat-val">00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">STEP</span>
+          <span id="hud-steps" class="stat-val">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BOOTS</span>
+          <span id="hud-boots" class="stat-val">DRY</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">SLUICE</span>
+          <span id="hud-pin" class="stat-val">LOCK</span>
+        </div>
+      </section>
+
+      <div class="sub-hud" aria-label="Echo, Teeth, and Edges">
+        <span>ECHO <strong id="hud-echo">0/2</strong></span>
+        <button id="btn-nodes" class="nodes-btn" type="button">EDGES 0/4 ◇◇◇◇</button>
+        <span>TEETH <strong id="hud-teeth">0</strong></span>
+      </div>
+
+      <section class="stage">
+        <canvas id="game-canvas" width="144" height="144" aria-label="Brine Bell chamber"></canvas>
+        <div id="end-overlay" class="overlay" hidden>
+          <div id="end-title" class="overlay-title">CAUGHT</div>
+          <div id="end-meta" class="overlay-meta"></div>
+          <div class="overlay-btns">
+            <button id="end-primary" class="action-btn" type="button">RETRY</button>
+            <button id="end-retry" class="action-btn secondary" type="button">SAME</button>
+          </div>
+        </div>
+        <div id="nodes-modal" class="overlay" hidden>
+          <div class="overlay-title" style="font-size:16px">EDGE DECISIONS</div>
+          <ul id="nodes-list" class="nodes-list"></ul>
+          <button id="nodes-close" class="action-btn secondary" type="button">CLOSE</button>
+        </div>
+      </section>
+
+      <div id="status-line" class="status-line">2 DRY = 1 · BRINE = 2 + WET</div>
+
+      <nav class="dpad" aria-label="Move controls">
+        <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move up">&#9650;</button>
+        <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move left">&#9664;</button>
+        <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move down">&#9660;</button>
+        <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move right">&#9654;</button>
+      </nav>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch" style="background:#dcd5c1"></i>SALT</span>
+        <span><i class="swatch" style="background:#2d6c92"></i>BRINE x2</span>
+        <span><i class="swatch" style="background:#e3a83b"></i>PIN</span>
+        <span><i class="swatch" style="background:#c84336"></i>DREDGER</span>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
