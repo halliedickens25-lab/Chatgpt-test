@@ -77,6 +77,14 @@ read this and continue within five minutes without reading a chat transcript.
 
 ## 7. Known rough edges (not bugs — honest gaps)
 
+- **No teeth for a competent operator.** The `human` pilot survives 96% of nights. The band now
+  moves and the skill gradient is real (sloppy 38%), but a player who reads the schedule is
+  never seriously threatened. Raising the dawn floor past 0.20 fixes that and breaks fairness
+  (sharp drops to 81%), so the proper fix is the schedule rather than the band: the starve
+  segment needs to soften late, and the hot segment needs to arrive with less warning. Until
+  then the game is a *legible* challenge rather than a tense one, and that is written here
+  rather than discovered by a stranger.
+
 - The autopilot in the tests is a *reference player*, not a good one. Beating it proves the
   night is winnable, not that it is fun.
 - `noise()` in `art.js` is the only expensive path; unmeasured on a real mid-range phone.
@@ -178,3 +186,28 @@ messages. Find some way."* The previous design rang a phone. That was solving th
 correctly, the "careless" pilot survived 92% of nights. That is not a careless pilot, it is a slow
 robot. At a realistic 30% fumble rate it survives 44%. Baseline recorded — the game is forgiving,
 and now there is a number for how forgiving.
+
+### 2026-12-16 — the band learns to move
+
+Acted on the sweep's own finding rather than on intuition. The finding was precise: a competent
+operator survived 100% of nights, so the night had no teeth.
+
+First discovery was about the instrument, not the game. The pilots only ever *cut* — they had
+no verb for raising the audience — so any rising band killed them regardless of skill. A pilot
+that cannot push up is not playing the second half of the night. Fixing that dropped the sloppy
+pilot from 44% to 33% on the unchanged game, which means a real part of the original "too
+forgiving" reading was measurement error, not design.
+
+Then the design change, measured across ten candidate settings:
+
+- The safe band is now `bandAt(progress)`, floor rising 0.13 → 0.20 by dawn.
+- Power regen climbs 3.5 → 8.4/s toward dawn, because a rising floor is unwinnable on a flat
+  power budget (this was measured: every ramp above 0.16 was unreachable before it).
+- Starvation grace grows ×1.6 by dawn, because otherwise the starve segment plus a higher floor
+  kills an accurate player — punishing precision, which is the worst failure a balance can have.
+- The HUD draws the band at the current minute, not at 03:00. A player shown a fixed band would
+  be lied to about the rules.
+
+Result: sharp 100%, human 96%, sloppy 38%, verdict HOLDS. Above a 0.22 floor it becomes a wall
+(sharp 81%), so 0.20 is the highest fair setting. Tests updated: 27/27. The residual lack of
+tension is recorded above as a rough edge with the reason it cannot be fixed by moving the band.

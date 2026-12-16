@@ -11,6 +11,7 @@ import {
   bandState,
   NIGHT_MS,
   BAND,
+  bandAt,
 } from '../prototype/src/station.js';
 import { SEGMENTS, VISIBLE_SEGMENTS, segmentTarget, isActive } from '../prototype/src/audience.js';
 import { advance } from '../prototype/src/programs.js';
@@ -47,6 +48,10 @@ function predictedViewers(state, channelIndex) {
  * doesn't burn power. If this cannot survive the night, the game is unwinnable.
  */
 function autopilot(state) {
+  // The band moves through the night, so the pilot has to read it at this
+  // minute rather than carry one number from 03:00.
+  const band = bandAt(state.elapsed / NIGHT_MS);
+
   // Answer intrusions first: they are the only terminal threat on a short clock.
   if (state.intrusion && state.intrusion.t < state.intrusion.windowMs * 0.75) {
     pressCut(state);
@@ -54,13 +59,13 @@ function autopilot(state) {
   }
 
   // Bail out of a programme that is trending hot.
-  if (state.viewers > BAND.high - 0.03 && state.cutCooldown <= 0 && !state.intrusion) {
+  if (state.viewers > band.high - 0.03 && state.cutCooldown <= 0 && !state.intrusion) {
     pressCut(state);
   }
 
   // Choose channels *predictively*: look at where each one is heading, not at
   // where the number is right now. A human operator reads the schedule.
-  const target = (BAND.low + BAND.high) / 2;
+  const target = (band.low + band.high) / 2;
   const current = predictedViewers(state, state.channel);
   if (
     Math.abs(current - target) > 0.05 &&
@@ -84,7 +89,7 @@ function autopilot(state) {
   // Hold the signal in the middle: too low starves the audience, too high turns
   // a hit programme lethal. Never boost while a hit is on air.
   const now = predictedViewers(state, state.channel);
-  setBoost(state, state.signal < 62 && state.power > 30 && now < BAND.high - 0.04);
+  setBoost(state, state.signal < 62 && state.power > 30 && now < band.high - 0.04);
 }
 
 test('a new night starts in the band with the transmitter warmed up', () => {
@@ -127,12 +132,23 @@ test('a safe programme is always available somewhere in the schedule', () => {
     for (let k = 0; k < t; k += 100) {
       s2.playheads = s2.playheads.map((h, i) => advance(i, h.index, h.elapsed, 100, s2.channels));
     }
+    const progress = Math.min(1, t / NIGHT_MS);
+    // Availability is a property of the dial, not of one fixed signal. The
+    // player controls signal, so the invariant that matters is: *some* setting
+    // of the transmitter puts *some* programme inside the band. Asserting it at
+    // a single signal would test a game nobody plays.
+    const band = bandAt(progress);
     let anySafe = false;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 && !anySafe; i++) {
       const p = s2.channels[i].programs[s2.playheads[i].index % 3];
-      let level = 0;
-      for (const seg of VISIBLE_SEGMENTS) level += seg.share * segmentTarget(seg, p, signal);
-      if (level >= BAND.low && level <= BAND.high) anySafe = true;
+      for (let sig = 0.4; sig <= 0.98; sig += 0.02) {
+        let level = 0;
+        for (const seg of VISIBLE_SEGMENTS) level += seg.share * segmentTarget(seg, p, sig);
+        if (level >= band.low && level <= band.high) {
+          anySafe = true;
+          break;
+        }
+      }
     }
     assert.ok(anySafe, `no safe channel at t=${t}ms`);
   }

@@ -169,3 +169,38 @@ phone struggles). Logic is negligible: six logistic evaluations per frame.
   crunchy. Currently visible.
 - **Is 150 seconds right?** Long enough to have an arc, short enough to retry. But a night
   with no mid-point beat may feel flat by minute two.
+
+## 8. The band moves (2026-12-16)
+
+The safe band is not a constant. It is `bandAt(progress)`:
+
+| time | low | high |
+| --- | --- | --- |
+| 03:00 | 0.13 | 0.44 |
+| 06:00 | 0.20 | 0.44 |
+
+The floor rises: as the licence review approaches, the audience the station *needs* grows,
+while the audience that gets it *noticed* does not move. Sitting in the middle of the dial —
+the obvious strategy under a fixed band — stops working, because the middle migrates.
+
+Two supporting changes were required, and both were found by measurement rather than guessed:
+
+- **Power regen climbs toward dawn** (`POWER_REGEN_DAWN`). A rising floor asks the operator to
+  push the number up late; a flat power budget could not fund that, so the endgame was
+  unwinnable at any ramp above 0.16. The fiction and the mechanic agree: the network gives you
+  the means to be louder exactly when being louder is dangerous.
+- **Starvation grace grows slightly toward dawn** (×1.6 by 06:00). Without it, the twelve-second
+  starve segment in the schedule collides with a rising floor and kills an accurate player,
+  which is the one unforgivable balance failure: skill punished.
+
+Measured, 48 nights per pilot, 2026-12-16:
+
+| pilot | before | after |
+| --- | --- | --- |
+| sharp | 100% | 100% |
+| human | 100% | 96% (loses to dark) |
+| sloppy | 44% | 38% (loses on air) |
+
+Above 0.22 the ramp becomes a wall rather than a knife edge: sharp falls to 81% and the game
+punishes precision. 0.20 is the highest floor that stays fair. The remaining tension problem is
+recorded in `PROGRESS.md` as an open rough edge, not hidden.

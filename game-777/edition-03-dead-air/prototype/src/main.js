@@ -15,6 +15,7 @@ import {
   nightProgress,
   report,
   BAND,
+  bandAt,
 } from './station.js';
 import { VISIBLE_SEGMENTS, isActive, segmentTarget } from './audience.js';
 import {
@@ -176,7 +177,12 @@ function drawTopBar() {
   });
 
   const colour = bs === 'safe' ? PAL.phosphor : bs === 'hot' ? PAL.warn : PAL.amber;
-  meter(ctx, 16, 22, 336, 6, night.viewers, { band: BAND, color: colour });
+  // The band drawn here is the band at this minute, not at 03:00. If the HUD
+  // showed a fixed band the player would be lied to about the rules.
+  meter(ctx, 16, 22, 336, 6, night.viewers, {
+    band: bandAt(nightProgress(night)),
+    color: colour,
+  });
 
   // Heat: how visible you are.
   const heatX = 250;
@@ -267,9 +273,10 @@ function drawChannels() {
 
     // Predicted audience: the whole game is reading this.
     const level = predicted(i);
+    const band = bandAt(nightProgress(night));
     const colour =
-      level > BAND.high ? PAL.warn : level < BAND.low ? PAL.amber : PAL.phosphor;
-    meter(ctx, bx + 5, by + 25, bw - 10, 5, level, { band: BAND, color: colour });
+      level > band.high ? PAL.warn : level < band.low ? PAL.amber : PAL.phosphor;
+    meter(ctx, bx + 5, by + 25, bw - 10, 5, level, { band, color: colour });
   }
 }
 

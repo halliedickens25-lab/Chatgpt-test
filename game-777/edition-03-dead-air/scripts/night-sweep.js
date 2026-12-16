@@ -39,6 +39,7 @@ import {
   setBoost,
   NIGHT_MS,
   BAND,
+  bandAt,
 } from '../prototype/src/station.js';
 import { VISIBLE_SEGMENTS, segmentTarget, isActive } from '../prototype/src/audience.js';
 
@@ -99,33 +100,56 @@ function makePilot(pilot, seed) {
       return;
     }
 
-    // Bail out of a programme that is trending dangerous.
-    if (state.viewers > BAND.high - 0.03 && state.cutCooldown <= 0) {
-      pressCut(state);
-    }
-
-    // Read the schedule rather than the current number.
-    const target = (BAND.low + BAND.high) / 2;
+    // The band moves, so the pilot has to read it at the current minute rather
+    // than carry one number through the night.
+    const band = bandAt(state.elapsed / NIGHT_MS);
+    const mid = (band.low + band.high) / 2;
     const here = predictedViewers(state, state.channel, pilot.noise, wobble);
-    if (Math.abs(here - target) > 0.05) {
+
+    // Direction matters as much as distance. A pilot that only ever bails out of
+    // hot programmes has no verb for the second half of the night, when the job
+    // is to get the number UP without tripping the heat. Two kinds of mistake:
+    // being under the band (dark) and over it (noticed).
+    const under = here < band.low + 0.015;
+    const over = here > band.high - 0.015;
+
+    if ((under || over) && state.cutCooldown <= 0) {
+      // Look for a channel that moves the number the way it needs to go.
       let best = state.channel;
-      let bestErr = Math.abs(here - target);
+      let bestScore = here;
       for (let i = 0; i < state.channels.length; i++) {
         if (i === state.channel) continue;
-        const err = Math.abs(predictedViewers(state, i, pilot.noise, wobble) - target);
+        const level = predictedViewers(state, i, pilot.noise, wobble);
+        const better = under ? level > bestScore : level < bestScore;
+        if (better) {
+          bestScore = level;
+          best = i;
+        }
+      }
+      if (best !== state.channel) switchChannel(state, best);
+    } else if (Math.abs(here - mid) > 0.05) {
+      // Comfortable enough to optimise: sit near the middle of the window.
+      let best = state.channel;
+      let bestErr = Math.abs(here - mid);
+      for (let i = 0; i < state.channels.length; i++) {
+        if (i === state.channel) continue;
+        const err = Math.abs(predictedViewers(state, i, pilot.noise, wobble) - mid);
         if (err < bestErr) {
           bestErr = err;
           best = i;
         }
       }
-      if (best !== state.channel && bestErr + 0.02 < Math.abs(here - target)) {
+      if (best !== state.channel && bestErr + 0.02 < Math.abs(here - mid)) {
         switchChannel(state, best);
       }
     }
 
-    // Hold the signal in the middle. Never boost into a hit programme.
+    // Signal is the fine control: it raises or lowers what the programme pulls.
+    // Never boost into a hit programme, but do boost to *reach* a band that has
+    // climbed past where the station currently sits.
     const now = predictedViewers(state, state.channel, pilot.noise, wobble);
-    setBoost(state, state.signal < 62 && state.power > 30 && now < BAND.high - 0.04);
+    const wantMore = now < mid;
+    setBoost(state, state.signal < 62 && state.power > 30 && (wantMore ? now < band.high - 0.02 : now < band.high - 0.05));
   };
 }
 

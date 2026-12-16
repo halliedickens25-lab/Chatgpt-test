@@ -17,20 +17,25 @@
     {
       "pilot": "human",
       "nights": 48,
-      "wins": 48,
-      "winRate": 1,
+      "wins": 46,
+      "winRate": 0.958,
       "expected": 0.7,
-      "reasons": {},
-      "earliestLoss": null
+      "reasons": {
+        "DARK": 2
+      },
+      "earliestLoss": {
+        "seed": "sweep-human-0032",
+        "atMs": 145360
+      }
     },
     {
       "pilot": "sloppy",
       "nights": 48,
-      "wins": 21,
-      "winRate": 0.438,
+      "wins": 18,
+      "winRate": 0.375,
       "expected": 0.15,
       "reasons": {
-        "ON_AIR": 27
+        "ON_AIR": 30
       },
       "earliestLoss": {
         "seed": "sweep-sloppy-0010",
@@ -38,5 +43,5 @@
       }
     }
   ],
-  "when": "baseline 2026-12-16"
+  "when": "baseline 2026-12-16 (moving band)"
 }

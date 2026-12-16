@@ -20,10 +20,44 @@ import {
 export const NIGHT_MS = 150000; // 03:00 -> dawn, about two and a half minutes
 export const BAND = { low: 0.13, high: 0.44 };
 
+/**
+ * The band is not fixed, and that is the whole game.
+ *
+ * At 03:00 nobody is watching and nobody cares: be quiet, keep anyone at all
+ * tuned in, survive. As dawn approaches the station has to justify its licence,
+ * so the audience you *need* grows towards the licence review — while the
+ * audience that gets you noticed does not move. By 06:00 the safe window is a
+ * knife edge: finish hot and unseen, or be switched off for being either too
+ * quiet or too loud.
+ *
+ * This replaces a static band that made the middle of the dial permanently safe.
+ * A fixed band has a placid centre; a moving one does not, so the same dial
+ * needs a different answer at 03:10 and at 05:50.
+ */
+export const DAWN_BAND = { low: 0.2, high: 0.44 };
+
+/** The safe window at a given point in the night, 0 (03:00) to 1 (06:00). */
+export function bandAt(progress) {
+  const t = Math.min(1, Math.max(0, progress));
+  return {
+    low: BAND.low + (DAWN_BAND.low - BAND.low) * t,
+    high: BAND.high + (DAWN_BAND.high - BAND.high) * t,
+  };
+}
+
 const SIGNAL_DECAY = 1.5; // per second
 const BOOST_GAIN = 11; // signal per second while boosting
 const BOOST_POWER = 13; // power per second while boosting
-const POWER_REGEN = 3.5; // power per second while not boosting
+const POWER_REGEN = 3.5; // power per second while not boosting, at 03:00
+/**
+ * As dawn approaches the network gives the station more juice — because the
+ * licence review is coming and a dying signal is not a defence. Power regen
+ * therefore climbs through the night. Without this the rising band would be
+ * unwinnable: the endgame asks you to push the number up, and pushing costs
+ * power that a flat budget cannot supply. The mechanic and the fiction agree:
+ * you are given the means to be louder exactly when being louder is dangerous.
+ */
+const POWER_REGEN_DAWN = 2.4; // multiplier on regen by 06:00
 const POWER_DRAIN = 0.7; // baseline station draw
 const CUT_SIGNAL = 22;
 const CUT_VIEWER_MULT = 0.55;
@@ -108,8 +142,9 @@ export function clockString(state) {
 
 /** Where the audience sits relative to the safe band. */
 export function bandState(state) {
-  if (state.viewers < BAND.low) return 'starving';
-  if (state.viewers > BAND.high) return 'hot';
+  const band = bandAt(nightProgress(state));
+  if (state.viewers < band.low) return 'starving';
+  if (state.viewers > band.high) return 'hot';
   return 'safe';
 }
 
@@ -227,7 +262,10 @@ export function tick(state, dt) {
     state.signal = Math.min(100, state.signal + BOOST_GAIN * s);
   } else {
     state.boost = false;
-    state.power += POWER_REGEN * s;
+    // Regen climbs through the night: the network gives you the means to be
+    // louder exactly when the licence review makes being louder dangerous.
+    const regen = POWER_REGEN * (1 + (POWER_REGEN_DAWN - 1) * nightProgress(state));
+    state.power += regen * s;
   }
   state.power = Math.max(0, Math.min(100, state.power));
   state.signal = Math.max(0, Math.min(100, state.signal - SIGNAL_DECAY * s));
@@ -250,13 +288,14 @@ export function tick(state, dt) {
   state.viewers = viewersPct(state.adoption);
 
   // Heat: popularity is the danger, and so is the noise the other one eats.
-  const over = Math.max(0, state.viewers - BAND.high) / (1 - BAND.high);
+  const band = bandAt(nightProgress(state));
+  const over = Math.max(0, state.viewers - band.high) / (1 - band.high);
   const targetHeat = Math.min(1, over * 1.3 + otherAdoption(state.adoption) * 0.9);
   state.heat += (targetHeat - state.heat) * Math.min(1, 0.9 * s);
 
   // Starvation, and its mirror: being too visible. The band is a band in both
   // directions, and both edges are lethal on a timer.
-  if (state.viewers < BAND.low) state.darkFor += dt;
+  if (state.viewers < band.low) state.darkFor += dt;
   else state.darkFor = 0;
 
   if (state.heat >= HEAT_LIMIT) state.hotFor += dt;
@@ -270,7 +309,9 @@ export function tick(state, dt) {
     return state;
   }
 
-  if (state.darkFor >= DARK_GRACE_MS) {
+  // Grace grows a little as the floor climbs, so a rising band does not turn a
+  // twelve-second starve segment into an automatic death.
+  if (state.darkFor >= DARK_GRACE_MS * (1 + 0.6 * nightProgress(state))) {
     state.mode = 'LOST';
     state.reason = 'DARK';
     say(state, 'NOBODY IS WATCHING. THE TRANSMITTER GOES COLD.');
