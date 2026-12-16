@@ -1,0 +1,11 @@
+{
+  "name": "ashbell",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "ASHBELL — edition 05. Pixel-art maze RPG. Session 1 slice: vault 0.",
+  "scripts": {
+    "start": "node src/serve.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
