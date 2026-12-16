@@ -72,6 +72,14 @@ test('Glass Flinch makes a silver moth retreat when the courier leaves silver', 
   assert.equal(state.lastEvent, 'GLASS_FLINCH');
 });
 
+test('The Reversed Orbit sends a non-silver moth backward when the courier leaves silver and increases distance', () => {
+  const departure = { ...createGame(), player: { x: 2, y: 5 }, mothIndex: 0 };
+  const state = step(departure, 'down'); // down reflects left, farther from the moth at (5,1)
+  assert.deepEqual(state.player, { x: 1, y: 5 });
+  assert.equal(state.mothIndex, PATROL.length - 1);
+  assert.equal(state.lastEvent, 'REVERSED_ORBIT');
+});
+
 test('Out of Sync makes a non-silver moth leap when the courier lands on silver', () => {
   const approach = { ...createGame(), player: { x: 1, y: 5 }, mothIndex: 0 };
   const state = step(approach, 'right');

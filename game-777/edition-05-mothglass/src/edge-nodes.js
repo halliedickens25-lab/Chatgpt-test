@@ -44,6 +44,20 @@ export function resolveOutOfSync({ playerLandedOnSilverPane, mothOnSilverPane })
 }
 
 /**
+ * The Reversed Orbit:
+ * If the courier leaves silver while moving away from a moth that is not on
+ * silver, the moth retreats one place instead of advancing; otherwise it keeps
+ * its patrol.
+ */
+export function resolveReversedOrbit({ playerLeftSilverPane, mothOnSilverPane, movedAwayFromMoth }) {
+  const flags = { playerLeftSilverPane, mothOnSilverPane, movedAwayFromMoth };
+  requireFlags('The Reversed Orbit', flags);
+  return playerLeftSilverPane && !mothOnSilverPane && movedAwayFromMoth
+    ? 'REVERSE_ONE'
+    : 'KEEP_PATROL';
+}
+
+/**
  * The Door Guest:
  * If the courier reaches the gold door while the moth is on silver, the glass
  * shows two shadows before opening; otherwise it shows the courier alone.

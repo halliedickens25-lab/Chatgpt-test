@@ -125,6 +125,7 @@ function render() {
   else if (game.lastEvent === 'PAUSE_FOR_REFLECTION') status.textContent = 'The moth meets its reflection and pauses for one beat.';
   else if (game.lastEvent === 'GLASS_FLINCH') status.textContent = 'The moth flinches from silver and backs up one pane.';
   else if (game.lastEvent === 'OUT_OF_SYNC') status.textContent = 'Out of Sync: the moth skips two panes ahead.';
+  else if (game.lastEvent === 'REVERSED_ORBIT') status.textContent = 'You step away; the moth reverses its orbit.';
   else status.textContent = 'Find the gold door. Silver panes turn your next step clockwise.';
 }
 

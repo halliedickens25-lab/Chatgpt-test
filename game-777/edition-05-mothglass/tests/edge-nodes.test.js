@@ -4,6 +4,7 @@ import {
   resolveDoorGuest,
   resolveGlassFlinch,
   resolveOutOfSync,
+  resolveReversedOrbit,
   resolveSecondMoth,
 } from '../src/edge-nodes.js';
 
@@ -38,6 +39,19 @@ test('Out of Sync exhaustively distinguishes landing on silver without the moth 
   }
 });
 
+test('The Reversed Orbit exhaustively distinguishes its three boolean conditions', () => {
+  for (const playerLeftSilverPane of states) {
+    for (const mothOnSilverPane of states) {
+      for (const movedAwayFromMoth of states) {
+        const expected = playerLeftSilverPane && !mothOnSilverPane && movedAwayFromMoth
+          ? 'REVERSE_ONE'
+          : 'KEEP_PATROL';
+        assert.equal(resolveReversedOrbit({ playerLeftSilverPane, mothOnSilverPane, movedAwayFromMoth }), expected);
+      }
+    }
+  }
+});
+
 test('The Door Guest exhaustively chooses the ending reflection', () => {
   for (const reachedGoldDoor of states) {
     for (const mothOnSilverPane of states) {
@@ -51,5 +65,6 @@ test('all named nodes reject incomplete or non-boolean states', () => {
   assert.throws(() => resolveSecondMoth({ playerOnSilverPane: true }), TypeError);
   assert.throws(() => resolveGlassFlinch({ playerLeftSilverPane: 1, mothOnSilverPane: true }), TypeError);
   assert.throws(() => resolveOutOfSync({ playerLandedOnSilverPane: false, mothOnSilverPane: null }), TypeError);
+  assert.throws(() => resolveReversedOrbit({ playerLeftSilverPane: true, mothOnSilverPane: false }), TypeError);
   assert.throws(() => resolveDoorGuest({ reachedGoldDoor: true }), TypeError);
 });

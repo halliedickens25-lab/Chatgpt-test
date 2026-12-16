@@ -20,7 +20,11 @@
 - **Glass Flinch:** *If the courier leaves a silver pane while the moth is on one, the moth retreats one place instead of advancing; otherwise it keeps its patrol.*
 - **Out of Sync:** *If the courier lands on silver while the moth is not on silver, the moth skips ahead two places; otherwise it keeps its patrol.*
 - **The Door Guest:** *If the courier reaches the gold door while the moth is on silver, the glass shows two shadows before opening; otherwise it shows the courier alone.* The standard ending remains completable either way.
-- Exhaustively tested all four two-boolean input states for each node and integrated the movement/ending outcomes. Final suite: 20/20 passing.
+- Exhaustively tested all four two-boolean input states for each node and integrated the movement/ending outcomes. Session 3 suite: 20/20 passing.
+
+## 2026-12-16 — Session 4
+- **The Reversed Orbit:** *If the courier leaves silver while moving away from a moth that is not on silver, the moth retreats one place instead of advancing; otherwise it keeps its patrol.* The three boolean inputs yield eight tested states; only the matching triple reverses the moth.
+- Integrated the one-step reversal into the same deterministic patrol and surfaced it in status text. Final suite: 22/22 passing.
 - No physical-phone or stranger playtest has occurred. Do not present automation or the live preview as a substitute for human feedback; no unsolicited contact or notifications were sent.
 
 ## Dead ends / do not retry

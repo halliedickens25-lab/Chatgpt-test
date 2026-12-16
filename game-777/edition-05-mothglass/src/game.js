@@ -2,6 +2,7 @@ import {
   resolveDoorGuest,
   resolveGlassFlinch,
   resolveOutOfSync,
+  resolveReversedOrbit,
   resolveSecondMoth,
 } from './edge-nodes.js';
 import { resolveSilverPaneStep } from './maze-rules.js';
@@ -91,6 +92,13 @@ export function step(state, direction) {
     playerLandedOnSilverPane: !playerWasOnSilver && playerOnSilver,
     mothOnSilverPane: mothOnSilver,
   });
+  const distanceBefore = Math.abs(state.player.x - mothBefore.x) + Math.abs(state.player.y - mothBefore.y);
+  const distanceAfter = Math.abs(next.x - mothBefore.x) + Math.abs(next.y - mothBefore.y);
+  const reversedOrbit = resolveReversedOrbit({
+    playerLeftSilverPane: playerWasOnSilver && !playerOnSilver,
+    mothOnSilverPane: mothOnSilver,
+    movedAwayFromMoth: distanceAfter > distanceBefore,
+  });
 
   let mothIndex = (state.mothIndex + 1) % PATROL.length;
   let lastEvent = null;
@@ -103,6 +111,9 @@ export function step(state, direction) {
   } else if (sync === 'LEAP_TWO') {
     mothIndex = (state.mothIndex + 2) % PATROL.length;
     lastEvent = 'OUT_OF_SYNC';
+  } else if (reversedOrbit === 'REVERSE_ONE') {
+    mothIndex = (state.mothIndex + PATROL.length - 1) % PATROL.length;
+    lastEvent = 'REVERSED_ORBIT';
   }
 
   const moved = {
