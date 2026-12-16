@@ -4,7 +4,7 @@
 
 ## 1. Snapshot
 
-- **Status:** Session 3 build complete — **4 of 5** named edge-decision nodes live, exhaustively tested (`22/22` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing.
+- **Status:** Session 3 build remains the current playable slice — **4 of 5** named edge-decision nodes live, exhaustively tested (`22/22` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing. Resume check on 2026-12-16 reconfirmed all 22 tests pass and the browser preview serves successfully; no new mechanics were added because the human playtest gate is still open.
 - **Edition folder:** `game-777/edition-04-brine-bell/`
 - **Drive folder:** `edition-04-brine-bell` (`1ddUeBqLhElqPmt6BI9Bzv8Ih5xCKNknh`)
 - **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — table `public.edition04_beat`, `pg_cron` job `brine-bell-beat` (`*/10 * * * *`), verified active (`3` rows as of `2026-12-16 07:00 UTC`).
@@ -46,12 +46,12 @@
 
 ## 5. In flight
 
-- PR #2 (`arena/f417f64f-chatgpt-test` -> `main`) — needs one merge for `.github/workflows/brine-bell-sweep.yml` to run on schedule.
+- `.github/workflows/brine-bell-sweep.yml` is merged on the default branch and listed active by GitHub Actions. No workflow run appeared in the run list during this resume check; schedules only work from the default branch, so the merged workflow is now eligible to run, not evidence that a sweep has already completed.
 - Waiting on real human playtest entries in `PLAYTEST.md` (agent cannot play on a phone with human thumbs).
 
 ## 6. Blockers
 
-- None for code. Scheduled GitHub Actions sweep waits on PR #2 merge; feel validation waits on human playtesting.
+- No code blocker. Feel validation and Node #5 remain gated on human playtesting; do not add progression systems before that gate.
 
 ## 7. Decisions with reasons
 
@@ -77,3 +77,4 @@
 - **2026-12-16 (Session 1):** Bootstrap, Drive, Supabase clock, 9×9 chamber, 10 tests, sweep `99% / 67% / 29%`, PR #2.
 - **2026-12-16 (Session 2):** Confirmed constraints; clock verified (`07:00 UTC`); seed 43 fixed; wet boots + chalk/death cairn; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
 - **2026-12-16 (Session 3):** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES x/4` ledger modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `HOLDS`: `100% / 68% / 27%`).
+- **2026-12-16 (Resume verification):** The requested edition-04 folder and playable room were already present on the supplied branch, so no duplicate edition or clock was created. Re-ran `npm test` (`22/22` pass), checked `/health` and the served HTML, confirmed the edition-04 workflow is active on the default branch, and left gameplay unchanged pending the human phone playtest.
