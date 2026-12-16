@@ -1,4 +1,9 @@
-import { evaluateFreeCushion } from './edges.js';
+import {
+  evaluateDoublePocket,
+  evaluateFreeCushion,
+  evaluateShortRail,
+  evaluateThirdRail,
+} from './edges.js';
 import { BANK_PADS, CLOCKWISE, isBankPad, resolveCushionBank } from './maze.js';
 
 export const TILE = 16;
@@ -42,6 +47,8 @@ export const DIRECTIONS = Object.freeze({
 });
 
 const sameTile = (a, b) => a.x === b.x && a.y === b.y;
+const markerAtEnd = (index) => index === 0 || index === MARKER_PATH.length - 2;
+const markerAtMidpoint = (index) => index === 1 || index === MARKER_PATH.length - 1;
 
 export function cellAt(x, y) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= COLS || y >= ROWS) return '#';
@@ -59,27 +66,72 @@ export function createGame() {
     player: { x: START.x, y: START.y },
     markerIndex: 0,
     freeCushionUsed: false,
+    thirdRailUsed: false,
+    shortRailUsed: false,
     rolls: 0,
     nodeId: null,
+    ending: null,
     message: 'REACH RACK. DIAMOND + RAIL BANKS TWO CLOCKWISE.',
     event: 'start',
   };
 }
 
-function bankPath(player, attemptedDirection) {
+function bankPath(state, attemptedDirection) {
   const bankDirection = CLOCKWISE[attemptedDirection];
-  if (!bankDirection) return null;
+  if (!bankDirection || !isBankPad(state.player)) return null;
+
   const vector = DIRECTIONS[bankDirection];
-  const first = { x: player.x + vector.x, y: player.y + vector.y };
-  const second = { x: player.x + vector.x * 2, y: player.y + vector.y * 2 };
-  const twoSquaresOpen = cellAt(first.x, first.y) !== '#' && cellAt(second.x, second.y) !== '#';
+  const first = { x: state.player.x + vector.x, y: state.player.y + vector.y };
+  const second = { x: state.player.x + vector.x * 2, y: state.player.y + vector.y * 2 };
+  const third = { x: state.player.x + vector.x * 3, y: state.player.y + vector.y * 3 };
+  const firstSquareOpen = cellAt(first.x, first.y) !== '#';
+  const secondSquareOpen = firstSquareOpen && cellAt(second.x, second.y) !== '#';
+  const atMidpoint = markerAtMidpoint(state.markerIndex);
+
+  const shortRail = evaluateShortRail({
+    bankAttempt: true,
+    firstSquareOpen,
+    secondSquareOpen,
+    markerAtMidpoint: atMidpoint,
+    alreadyUsed: state.shortRailUsed,
+  });
+  if (shortRail.triggered) {
+    return {
+      path: [first],
+      nodeId: shortRail.nodeId,
+      shortRailUsedNext: shortRail.usedNext,
+      thirdRailUsedNext: state.thirdRailUsed,
+    };
+  }
+
   const resolvedDirection = resolveCushionBank({
     direction: attemptedDirection,
-    onBankPad: isBankPad(player),
+    onBankPad: true,
     railBlocked: true,
-    twoSquaresOpen,
+    twoSquaresOpen: secondSquareOpen,
   });
-  return resolvedDirection ? [first, second] : null;
+  if (!resolvedDirection) return null;
+
+  const thirdRail = evaluateThirdRail({
+    banked: true,
+    markerAtMidpoint: atMidpoint,
+    thirdSquareOpen: cellAt(third.x, third.y) !== '#',
+    alreadyUsed: state.thirdRailUsed,
+  });
+
+  return {
+    path: thirdRail.triggered ? [first, second, third] : [first, second],
+    nodeId: thirdRail.nodeId,
+    shortRailUsedNext: state.shortRailUsed,
+    thirdRailUsedNext: thirdRail.usedNext,
+  };
+}
+
+function nodeMessage(nodeId, banked) {
+  if (nodeId === 'free-cushion') return 'FREE CUSHION. THE MARKER HOLDS ONE BEAT.';
+  if (nodeId === 'third-rail') return 'THIRD RAIL. THREE SQUARES, ONE ROLL.';
+  if (nodeId === 'short-rail') return 'SHORT RAIL. ONE SQUARE IS ENOUGH.';
+  return banked ? 'BANK SHOT. THE MARKER MOVES.' : 'THE MARKER MOVES ON THE SEAM.';
 }
 
 export function roll(state, direction) {
@@ -89,8 +141,12 @@ export function roll(state, direction) {
 
   let path = [{ x: state.player.x + vector.x, y: state.player.y + vector.y }];
   let banked = false;
+  let bankNodeId = null;
+  let shortRailUsed = state.shortRailUsed;
+  let thirdRailUsed = state.thirdRailUsed;
+
   if (cellAt(path[0].x, path[0].y) === '#') {
-    const bank = bankPath(state.player, direction);
+    const bank = bankPath(state, direction);
     if (!bank) {
       return {
         ...state,
@@ -99,8 +155,11 @@ export function roll(state, direction) {
         event: 'blocked',
       };
     }
-    path = bank;
+    path = bank.path;
     banked = true;
+    bankNodeId = bank.nodeId;
+    shortRailUsed = bank.shortRailUsedNext;
+    thirdRailUsed = bank.thirdRailUsedNext;
   }
 
   const rolls = state.rolls + 1;
@@ -110,8 +169,10 @@ export function roll(state, direction) {
     return {
       ...state,
       player: { x: contact.x, y: contact.y },
+      shortRailUsed,
+      thirdRailUsed,
       rolls,
-      nodeId: null,
+      nodeId: bankNodeId,
       status: 'caught',
       message: 'FOULED. THE MARKER TOOK YOUR LINE.',
       event: 'caught',
@@ -120,24 +181,31 @@ export function roll(state, direction) {
 
   const rackStep = path.find((point) => sameTile(point, RACK));
   if (rackStep) {
+    const doublePocket = evaluateDoublePocket({
+      reachedRack: true,
+      markerAtEnd: markerAtEnd(state.markerIndex),
+    });
     return {
       ...state,
       player: { x: rackStep.x, y: rackStep.y },
+      shortRailUsed,
+      thirdRailUsed,
       rolls,
-      nodeId: null,
+      nodeId: doublePocket.nodeId ?? bankNodeId,
+      ending: doublePocket.ending,
       status: 'won',
-      message: 'RACKED. CLEAN LINE.',
-      event: 'won',
+      message: doublePocket.triggered ? 'DOUBLE POCKET. THE HOUSE COUNTS TWO.' : 'RACKED. CLEAN LINE.',
+      event: doublePocket.triggered ? 'node' : 'won',
     };
   }
 
-  const markerAtEnd = state.markerIndex === 0 || state.markerIndex === MARKER_PATH.length - 2;
-  const edge = evaluateFreeCushion({
+  const freeCushion = evaluateFreeCushion({
     banked,
-    markerAtEnd,
+    markerAtEnd: markerAtEnd(state.markerIndex),
     alreadyUsed: state.freeCushionUsed,
   });
-  const markerIndex = edge.triggered
+  const nodeId = bankNodeId ?? freeCushion.nodeId;
+  const markerIndex = freeCushion.triggered
     ? state.markerIndex
     : (state.markerIndex + 1) % MARKER_PATH.length;
   const destination = path.at(-1);
@@ -145,18 +213,17 @@ export function roll(state, direction) {
     ...state,
     player: { x: destination.x, y: destination.y },
     markerIndex,
-    freeCushionUsed: edge.usedNext,
+    freeCushionUsed: freeCushion.usedNext,
+    shortRailUsed,
+    thirdRailUsed,
     rolls,
-    nodeId: edge.nodeId,
-    event: edge.triggered ? 'node' : banked ? 'banked' : 'rolled',
-    message: edge.triggered
-      ? 'FREE CUSHION. THE MARKER HOLDS ONE BEAT.'
-      : banked
-        ? 'BANK SHOT. THE MARKER MOVES.'
-        : 'THE MARKER MOVES ON THE SEAM.',
+    nodeId,
+    ending: null,
+    event: nodeId ? 'node' : banked ? 'banked' : 'rolled',
+    message: nodeMessage(nodeId, banked),
   };
 
-  if (!edge.triggered && sameTile(destination, markerAt(moved))) {
+  if (!freeCushion.triggered && sameTile(destination, markerAt(moved))) {
     return {
       ...moved,
       status: 'caught',

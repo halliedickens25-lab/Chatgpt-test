@@ -8,6 +8,7 @@ export const BANK_PADS = Object.freeze([
   Object.freeze({ x: 3, y: 3 }),
   Object.freeze({ x: 5, y: 8 }),
   Object.freeze({ x: 7, y: 1 }),
+  Object.freeze({ x: 1, y: 2 }),
 ]);
 
 export const CLOCKWISE = Object.freeze({

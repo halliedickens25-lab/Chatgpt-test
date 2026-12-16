@@ -9,7 +9,7 @@ test('Clockwise Cushion is one sentence and every pad is a playable tile', () =>
   assert.equal(BANK_RULE.name, 'Clockwise Cushion');
   assert.equal(BANK_RULE.oneSentence.trim().endsWith('.'), true);
   assert.equal(BANK_RULE.oneSentence.split('. ').length, 1);
-  assert.equal(BANK_PADS.length, 3);
+  assert.equal(BANK_PADS.length, 4);
 });
 
 test('cushion-bank rule is exhaustive for direction, pad, rail and open-lane states', () => {
