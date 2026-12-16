@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BANK_PADS, BANK_RULE, CLOCKWISE, resolveCushionBank } from '../src/maze.js';
-import { createGame, markerAt, roll } from '../src/game.js';
+import { cellAt, createGame, markerAt, roll } from '../src/game.js';
 
 const directions = Object.keys(CLOCKWISE);
 
@@ -10,6 +10,8 @@ test('Clockwise Cushion is one sentence and every pad is a playable tile', () =>
   assert.equal(BANK_RULE.oneSentence.trim().endsWith('.'), true);
   assert.equal(BANK_RULE.oneSentence.split('. ').length, 1);
   assert.equal(BANK_PADS.length, 4);
+  assert.ok(BANK_PADS.every(({ x, y }) => cellAt(x, y) === '.'));
+  assert.equal(new Set(BANK_PADS.map(({ x, y }) => `${x},${y}`)).size, BANK_PADS.length);
 });
 
 test('cushion-bank rule is exhaustive for direction, pad, rail and open-lane states', () => {
