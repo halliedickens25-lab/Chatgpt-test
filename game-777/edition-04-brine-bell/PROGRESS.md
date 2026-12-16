@@ -4,12 +4,13 @@
 
 ## 1. Snapshot
 
-- **Status:** Session 2 complete — maze rule (wet boots + persistent chalk/death cairn) and first named decision node (*The Hollow Answer*) live; `sharp` at **100%** solvability.
+- **Status:** Session 3 build complete — **4 of 5** named edge-decision nodes live, exhaustively tested (`22/22` tests, `152` truth-table cases), discoverable `EDGES x/4` portrait ledger in-app, `PLAYTEST.md` sheet ready for human phone testing.
 - **Edition folder:** `game-777/edition-04-brine-bell/`
 - **Drive folder:** `edition-04-brine-bell` (`1ddUeBqLhElqPmt6BI9Bzv8Ih5xCKNknh`)
 - **Supabase clock:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`, eu-west-1, free plan) — table `public.edition04_beat`, `pg_cron` job `brine-bell-beat` (`*/10 * * * *`), verified active (`3` rows as of `2026-12-16 07:00 UTC`).
-- **Confirmed constraints (from author):** Title **`BRINE BELL`**, **`8 hrs/week`** realistic budget (~64 focused hours over 8 weeks), primary target **`mobile phone portrait`**.
-- **Sweep verdict (local, 100 chambers):** `HOLDS` — `sharp: 100%`, `cautious: 59%`, `sloppy: 20%` (`The Hollow Answer` triggered in `41` / `41` / `39` chambers).
+- **Confirmed constraints:** Title **`BRINE BELL`**, **`8 hrs/week`**, primary target **`mobile phone portrait`**.
+- **Sweep verdict (local, 100 fresh chambers):** `HOLDS` — `sharp: 100%` (avg `14.07` steps), `cautious: 68%` (avg `17.72` steps), `sloppy: 27%` (`68%` caught).
+  - Node hits (`cautious` on fresh chambers): *The Hollow Answer* `43`, *Salt-Drunk* `43`, *The Sluice Bargain* `28`, *Twice-Rung* `0` (retry-only: fires when prior chalk exists — verified separately on retry step 2).
 - **Deadline (named out loud):** **8 weeks × 8 hrs/week** — target shippable v1 by **2027-02-10**.
 
 ## 2. Definition of done & kill criteria
@@ -23,54 +24,56 @@
 
 ## 3. Done
 
-- **Session 1 (2026-12-16):** Created Drive folder, isolated Supabase clock, repo folder, docs, 9×9 playable slice, 10-test suite, 100-chamber sweep (`99% / 67% / 29%`), and PR #2 with `.github/workflows/brine-bell-sweep.yml`.
-- **Session 2 (2026-12-16):**
-  - Locked confirmed constraints (`BRINE BELL`, `8 hrs/week`, `mobile phone portrait`).
-  - Verified Supabase `pg_cron` clock ticked on schedule (`07:00:00 UTC`).
-  - Fixed seed `43` single-choke trap in `prototype/src/room.js` (`dredgerZone` reachability guard) → **`sharp` hit `100/100` (`100%`)**.
-  - Added Session 2 maze rule (`prototype/src/game.js`, `art.js`, `main.js`): **wet boots** (`WET_BOOTS_TURNS = 1` drags brine onto the next dry salt tile, leaving damp footprints and forcing 1 immediate Dredger step) + **persistent chamber memory** (`chalk` route marks + previous `deathAt` rust cairn persisted via `localStorage` with pure in-memory injection).
-  - Authored and wired named decision node #1 (`prototype/src/nodes.js`): ***The Hollow Answer*** — dry boots + `echo === 0` + dry salt step onto the Dredger's blind flank (horn turned away) causes it to lunge past blind, keeps `echo` at `0`, and sheds a Salt-Tooth (once per chamber).
-  - Added exhaustive 64-case truth-table test (`tests/nodes.test.js`) plus integration tests (`tests/game.test.js`). Total: **16/16 passing tests**.
-  - Updated mobile portrait HUD (`ROOM`, `STEP`, `BOOTS`, `SLUICE`, plus compact `ECHO` / `TEETH` strip and `.stage` sized to `min(100%, 50dvh)` for short portrait screens).
+- **Session 1 (2026-12-16):** Drive folder, isolated Supabase clock, repo folder, docs, 9×9 playable slice, 10 tests, 100-chamber sweep (`99% / 67% / 29%`), PR #2 with `.github/workflows/brine-bell-sweep.yml`.
+- **Session 2 (2026-12-16):** Locked confirmed constraints; verified `pg_cron` fire (`07:00 UTC`); fixed seed `43` (`sharp = 100%`); added wet boots (`WET_BOOTS_TURNS = 1`) + pure persistent `chalk` & `deathAt` memory; added named node #1 (*The Hollow Answer*, 64-case truth table); portrait HUD update (`16/16` tests, `100% / 59% / 20%`).
+- **Session 3 (2026-12-16):**
+  - Added named decision nodes #2–#4 in `prototype/src/nodes.js` and wired into `prototype/src/game.js`:
+    - ***Twice-Rung*** — dry chalk echo throws sound to farthest walkable old chalk mark (retry weapon; 64-case truth table).
+    - ***Salt-Drunk*** — consecutive brine splash slides 1 bonus tile forward while Dredger chases splash origin (16-case truth table).
+    - ***The Sluice Bargain*** — pulling pin with wet boots stuns Dredger, dries boots, resets echo to `0` (8-case truth table).
+  - Added discoverable `EDGES x/4 ◇◇◇◇` pill + modal in `prototype/index.html` & `main.js` (shows only discovered nodes + `???` for hidden ones; zero spoilers/tutorial text).
+  - Extended `scripts/sweep.js` state key & per-node hit counters across all 4 nodes.
+  - Wrote `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said table).
+  - Total: **22/22 passing tests**, sweep **`HOLDS`** (`100% / 68% / 27%`).
 
-## 4. Next up (in order — Session 3)
+## 4. Next up (in order — Session 4 / Playtest Gate)
 
-1. **Three more named decision nodes** in `prototype/src/nodes.js` (each pure, finite, one sentence, exhaustive truth table test):
-   - *Twice-Rung* (stepping onto an old chalk mark echoes from that marked coordinate instead of your feet — makes Session 2's chalk mechanically live!).
-   - *Salt-Drunk* (stepping in brine back-to-back creates an altered stride edge condition).
-   - *The Sluice Bargain* (pulling the pin while boots are wet vs dry changes the unlocked exit state / toll).
-2. **Human 10-minute phone playtest** (portrait viewport, silent, no coaching): record a written list of what they *felt* rather than what they said.
-3. **Check *The Hollow Answer* frequency** during playtest — right now it fires in `~40%` of chambers (sweep bots). Decide whether tightening to require a stricter condition makes it feel rarer and more talked-about.
-4. **Add chained multi-chamber run** (optional depth counter + cumulative Salt-Teeth across a descent) only after the 4 nodes hold under playtest.
+1. **Human 10-minute silent mobile portrait playtest** using `PLAYTEST.md` (record felt vs said — do not add deep RPG systems before human eyes play the 4-node core).
+2. **Add Node #5 (*The Toll of the Dry Boot*)** alongside chained multi-chamber runs (`depth`, persistent `saltDebt` banked at chamber clear) once playtest validates the current 4.
+3. **Tune node rarity** based on playtest notes (in bot sweeps *The Hollow Answer* `43%` and *Salt-Drunk* `43%` fire often — check if rarer feels sharper).
+4. **Optional build-time static bark/epitaph table** (zero runtime LLM) once the loop holds.
+5. **Genre-shift chamber plan** (last 20% of budget — narrator-driven, diegetic shift).
 
 ## 5. In flight
 
-- PR #2 (`arena/f417f64f-chatgpt-test` -> `main`) — needs merge for `.github/workflows/brine-bell-sweep.yml` to run on schedule.
+- PR #2 (`arena/f417f64f-chatgpt-test` -> `main`) — needs one merge for `.github/workflows/brine-bell-sweep.yml` to run on schedule.
+- Waiting on real human playtest entries in `PLAYTEST.md` (agent cannot play on a phone with human thumbs).
 
 ## 6. Blockers
 
-- None for building. Scheduled GitHub Actions sweep waits on PR #2 merge to `main`.
+- None for code. Scheduled GitHub Actions sweep waits on PR #2 merge; feel validation waits on human playtesting.
 
 ## 7. Decisions with reasons
 
 | Date | Decision | Reason |
 | --- | --- | --- |
-| 2026-12-16 | Codename `BRINE BELL` (flooded salt mine) | Confirmed by author; distinct from editions 01 and 03. |
-| 2026-12-16 | `8 hrs/week`, mobile portrait primary | Confirmed by author; fits 8-week scope to **2027-02-10**. |
+| 2026-12-16 | Codename `BRINE BELL`, `8 hrs/week`, mobile portrait primary | Confirmed by author; fits 8-week scope to **2027-02-10**. |
 | 2026-12-16 | Dry salt = `+1 echo` (step at 2); brine = lunge 2 | Initial 1:1 dry speed made 61% of seeds unsolvable. |
-| 2026-12-16 | `WET_BOOTS_TURNS = 1` (down from 2) | First Session 2 sweep showed `wetTurns = 2` broke `cautious` (`49% < 55%`) and left seed 2 unsolvable; `1` restored `100% / 59% / 20%` (`HOLDS`). |
-| 2026-12-16 | *The Hollow Answer* checks Dredger facing | Makes the white horn sprite mechanically meaningful and narrows accidental triggers while staying 100% deterministic. |
-| 2026-12-16 | `dredgerZone` reachability guard in `room.js` | Prevents single-choke pin traps like seed 43 without importing `game.js`. |
+| 2026-12-16 | `WET_BOOTS_TURNS = 1` | `wetTurns = 2` broke `cautious` (`49%`); `1` restored `HOLDS`. |
+| 2026-12-16 | *Twice-Rung* throws to farthest walkable old chalk | Turns "the maze remembers" into an acoustic retry weapon with zero randomness. |
+| 2026-12-16 | *Salt-Drunk* chases splash origin | Gives reckless consecutive brine splashes genuine risk-reward momentum without teleport immunity. |
+| 2026-12-16 | *The Sluice Bargain* requires `wetTurnsBefore > 0` | Turns risky wet pin pulls into a dramatic brass-bell stun save; kept `sloppy` at `27%` (`<= 65%`). |
+| 2026-12-16 | `EDGES x/4` spoiler-free modal | Signals secret depth on portrait phones with zero tutorial paragraphs. |
 
 ## 8. Known rough edges
 
-- Visuals are still intentionally stark/minimal flat pixels (polished sprites come after core loop + 5 nodes pass playtesting).
-- *The Hollow Answer* triggers in `41%` of bot sweeps — watch in human playtest whether it feels delightfully clever or too frequent.
-- No sound effects yet (silent-first by design).
-- No multi-room descent state yet (currently chamber-by-chamber with per-seed chalk persistence).
-- `04ed — starting prompt (hardened)` original still sits in `game 777` root alongside the copy in our Drive folder.
+- Visuals remain stark flat pixel blocks (art polish waits for post-playtest greenlight).
+- *Twice-Rung* reports `0` on fresh-chamber sweeps because `sweep.js` runs attempt #1 with empty `chalk`; retry-mode sweep pass is a good Session 4 addition.
+- No multi-chamber descent loop yet (chambers advance via `NEXT` / `NEXT CHAMBER`).
+- `PLAYTEST.md` awaits real human phone sessions.
 
 ## 9. Dated log
 
-- **2026-12-16 (Session 1):** Drive folder, Supabase clock, repo folder, docs, playable 9×9 chamber, 10 tests, 100-chamber sweep (`99% / 67% / 29%`), PR #2.
-- **2026-12-16 (Session 2):** Confirmed title/hours/platform. Verified live `pg_cron` beat (`07:00 UTC`). Fixed seed 43 (`sharp = 100%`), added wet boots (`WET_BOOTS_TURNS = 1` after sweep caught `2` as `BROKEN`), persistent chalk + death cairn memory, and *The Hollow Answer* with 64-case truth-table test. 16/16 tests pass, sweep `HOLDS` (`100% / 59% / 20%`).
+- **2026-12-16 (Session 1):** Bootstrap, Drive, Supabase clock, 9×9 chamber, 10 tests, sweep `99% / 67% / 29%`, PR #2.
+- **2026-12-16 (Session 2):** Confirmed constraints; clock verified (`07:00 UTC`); seed 43 fixed; wet boots + chalk/death cairn; Node #1 *The Hollow Answer* (`16/16`, `100% / 59% / 20%`).
+- **2026-12-16 (Session 3):** Nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*), spoiler-free `EDGES x/4` ledger modal, `PLAYTEST.md`, per-node sweep counters (`22/22`, `HOLDS`: `100% / 68% / 27%`).

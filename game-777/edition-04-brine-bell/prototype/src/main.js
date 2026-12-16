@@ -7,6 +7,7 @@
 import { createGame, stepPlayer, previewDredgerIntent } from './game.js';
 import { renderGame, TILE_PX } from './art.js';
 import { ROOM_SIZE } from './room.js';
+import { NODE_CATALOG } from './nodes.js';
 
 const STORAGE_KEY = 'brine-bell-ed04-memory-v1';
 
@@ -18,6 +19,10 @@ const bootsBadge = document.getElementById('hud-boots');
 const pinBadge = document.getElementById('hud-pin');
 const teethBadge = document.getElementById('hud-teeth');
 const echoBadge = document.getElementById('hud-echo');
+const nodesBtn = document.getElementById('btn-nodes');
+const nodesModal = document.getElementById('nodes-modal');
+const nodesList = document.getElementById('nodes-list');
+const nodesCloseBtn = document.getElementById('nodes-close');
 const statusLine = document.getElementById('status-line');
 const overlay = document.getElementById('end-overlay');
 const overlayTitle = document.getElementById('end-title');
@@ -80,6 +85,28 @@ function recordRunMemory() {
   writeStore(store);
 }
 
+function renderNodesBadge() {
+  const seen = new Set([...(store.nodesSeen || []), ...(state.nodesTriggered || [])]);
+  const pips = NODE_CATALOG.map((n) => (seen.has(n.id) ? '◆' : '◇')).join('');
+  nodesBtn.textContent = `EDGES ${seen.size}/${NODE_CATALOG.length} ${pips}`;
+}
+
+function openNodesModal() {
+  const seen = new Set([...(store.nodesSeen || []), ...(state.nodesTriggered || [])]);
+  nodesList.innerHTML = '';
+  for (const node of NODE_CATALOG) {
+    const li = document.createElement('li');
+    if (seen.has(node.id)) {
+      li.className = 'is-seen';
+      li.innerHTML = `<strong>${node.name}</strong><span>${node.oneSentence}</span>`;
+    } else {
+      li.innerHTML = `<strong>???</strong><span>Undiscovered edge condition</span>`;
+    }
+    nodesList.appendChild(li);
+  }
+  nodesModal.hidden = false;
+}
+
 function syncHud() {
   roomBadge.textContent = seed === 0 ? '00' : String(seed).padStart(2, '0');
   stepBadge.textContent = String(state.steps);
@@ -89,12 +116,13 @@ function syncHud() {
   pinBadge.classList.toggle('is-open', state.pinPulled);
   teethBadge.textContent = String(store.teethTotal + state.teeth);
   echoBadge.textContent = state.wetTurns > 0 ? 'LOUD' : state.echo === 1 ? '1/2' : '0/2';
+  renderNodesBadge();
 
   statusLine.classList.toggle('is-node', Boolean(state.lastEvent.nodeId));
 
   if (state.status === 'cleared') {
     recordRunMemory();
-    const nodeNote = state.nodesTriggered.length > 0 ? ' · HOLLOW ANSWER' : '';
+    const nodeNote = state.nodesTriggered.length > 0 ? ` · ${state.nodesTriggered.length} EDGE` : '';
     statusLine.textContent = 'SLUICE CLEARED';
     overlayTitle.textContent = 'CLEARED';
     overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash${nodeNote}`;
@@ -224,6 +252,10 @@ primaryBtn.addEventListener('click', () => {
 retryBtn.addEventListener('click', () => loadRoom(seed));
 resetTopBtn.addEventListener('click', () => loadRoom(seed));
 nextTopBtn.addEventListener('click', () => loadRoom(seed + 1));
+nodesBtn.addEventListener('click', openNodesModal);
+nodesCloseBtn.addEventListener('click', () => {
+  nodesModal.hidden = true;
+});
 
 function frame() {
   tick += 1;

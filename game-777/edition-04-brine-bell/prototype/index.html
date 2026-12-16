@@ -123,15 +123,58 @@
       .sub-hud {
         width: 100%;
         display: flex;
+        align-items: center;
         justify-content: space-between;
         font-size: 10px;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.08em;
         color: #93aebf;
         padding: 0 2px;
       }
 
       .sub-hud strong {
         color: var(--foam);
+      }
+
+      .nodes-btn {
+        background: transparent;
+        color: var(--brass);
+        border: 1px solid var(--slate);
+        padding: 2px 6px;
+        font: inherit;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+
+      .nodes-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+      }
+
+      .nodes-list li {
+        background: #142633;
+        border: 1px solid var(--slate);
+        padding: 6px 8px;
+        font-size: 10px;
+        color: #93aebf;
+      }
+
+      .nodes-list li.is-seen {
+        border-color: var(--brass);
+        color: var(--salt);
+      }
+
+      .nodes-list strong {
+        display: block;
+        color: var(--brass);
+        margin-bottom: 2px;
       }
 
       .status-line.is-node {
@@ -296,8 +339,9 @@
         </div>
       </section>
 
-      <div class="sub-hud" aria-label="Echo and Teeth">
+      <div class="sub-hud" aria-label="Echo, Teeth, and Edges">
         <span>ECHO <strong id="hud-echo">0/2</strong></span>
+        <button id="btn-nodes" class="nodes-btn" type="button">EDGES 0/4 ◇◇◇◇</button>
         <span>TEETH <strong id="hud-teeth">0</strong></span>
       </div>
 
@@ -310,6 +354,11 @@
             <button id="end-primary" class="action-btn" type="button">RETRY</button>
             <button id="end-retry" class="action-btn secondary" type="button">SAME</button>
           </div>
+        </div>
+        <div id="nodes-modal" class="overlay" hidden>
+          <div class="overlay-title" style="font-size:16px">EDGE DECISIONS</div>
+          <ul id="nodes-list" class="nodes-list"></ul>
+          <button id="nodes-close" class="action-btn secondary" type="button">CLOSE</button>
         </div>
       </section>
 

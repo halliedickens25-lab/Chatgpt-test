@@ -31,3 +31,13 @@
 - **Self-correction caught by sweep (do not retry):**
   - `WET_BOOTS_TURNS = 2` dropped `cautious` to `49%` (`BROKEN: < 55%`) and left seed `2` unsolvable. Trimming soaked boots to `1` damp step restored `HOLDS` (`sharp: 100%`, `cautious: 59%`, `sloppy: 20%`).
   - Tightened *The Hollow Answer* to check Dredger facing so the white horn sprite carries real mechanical weight (still fires ~40% in bot sweeps — watch in human playtest).
+
+## 2026-12-16 — Session 3 (nodes #2–#4 + edge ledger + playtest sheet)
+
+- **Delivered:**
+  - Implemented named decision nodes #2–#4 in `prototype/src/nodes.js` and wired into `game.js`: *Twice-Rung* (64-case truth table), *Salt-Drunk* (16-case truth table), and *The Sluice Bargain* (8-case truth table).
+  - Added spoiler-free `EDGES x/4 ◇◇◇◇` pill + modal in `prototype/index.html` and `main.js`.
+  - Extended `scripts/sweep.js` to track full state key and per-node counts (`sharp: 100%`, `cautious: 68%`, `sloppy: 27%`; `HOLDS`).
+  - Added `PLAYTEST.md` (10-minute silent mobile portrait protocol + felt-vs-said sheet).
+  - Verified *Twice-Rung* fires live on retry step 2 (`rippleAt: {7, 1}`, pulling Dredger east away from the player).
+- **Honest gap:** Real human 10-minute phone playtest is ready to run via `PLAYTEST.md` but cannot be executed by an agent alone; Node #5 (*The Toll of the Dry Boot*) and chained descent are held behind that playtest gate per brief §6.

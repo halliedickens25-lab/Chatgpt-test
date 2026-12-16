@@ -195,6 +195,63 @@ test('The Hollow Answer triggers once on dry blind flank and ignores face-on con
   assert.equal(second.lastEvent.nodeId, null);
 });
 
+test('Twice-Rung throws echo to farthest chalk mark and pulls Dredger away once', () => {
+  // Chalk at (3, 7) (under foot) and (7, 1) (far decoy in NE corner).
+  const g = createGame(0, { chalk: ['3,7', '7,1'] });
+  const setup = {
+    ...g,
+    echo: 1,
+    wetTurns: 0,
+    player: { x: 4, y: 7 },
+    dredger: { x: 4, y: 1, facing: 'down', lastStride: 0 },
+  };
+  const next = stepPlayer(setup, 'left').state;
+  assert.equal(next.twiceRungUsed, true);
+  assert.equal(next.lastEvent.nodeId, 'twice-rung');
+  assert.deepEqual(next.lastEvent.rippleAt, { x: 7, y: 1 });
+  // Dredger stepped EAST toward (7, 1) instead of SOUTH toward (3, 7)!
+  assert.deepEqual({ x: next.dredger.x, y: next.dredger.y }, { x: 5, y: 1 });
+});
+
+test('Salt-Drunk slides 1 bonus tile on consecutive brine splash while Dredger chases splash tile', () => {
+  const g = createGame(0);
+  // Start right below brine column (4,5) -> (4,4) -> (4,3)
+  const s0 = {
+    ...g,
+    player: { x: 4, y: 6 },
+    dredger: { x: 7, y: 1, facing: 'left', lastStride: 0 },
+  };
+  const s1 = stepPlayer(s0, 'up').state; // (4, 5) brine, streak=1
+  assert.equal(s1.brineStreak, 1);
+  assert.equal(s1.saltDrunkUsed, false);
+
+  const s2 = stepPlayer(s1, 'up').state; // (4, 4) brine -> slides bonus tile to (4, 3)!
+  assert.equal(s2.saltDrunkUsed, true);
+  assert.equal(s2.lastEvent.nodeId, 'salt-drunk');
+  assert.deepEqual(s2.player, { x: 4, y: 3 });
+  assert.deepEqual(s2.lastEvent.rippleAt, { x: 4, y: 4 });
+  assert.equal(s2.dredger.lastStride, 2);
+});
+
+test('The Sluice Bargain stuns Dredger, dries boots, and opens exit when pin pulled wet', () => {
+  const g = createGame(0);
+  const wetAtDoor = {
+    ...g,
+    echo: 1,
+    wetTurns: 1,
+    player: { x: 1, y: 5 },
+    dredger: { x: 1, y: 3, facing: 'down', lastStride: 0 },
+  };
+  const res = stepPlayer(wetAtDoor, 'up').state;
+  assert.equal(res.pinPulled, true);
+  assert.equal(res.sluiceBargainUsed, true);
+  assert.equal(res.wetTurns, 0);
+  assert.equal(res.echo, 0);
+  assert.equal(res.dredger.lastStride, 0);
+  assert.equal(res.lastEvent.nodeId, 'the-sluice-bargain');
+  assert.deepEqual({ x: res.dredger.x, y: res.dredger.y }, { x: 1, y: 3 });
+});
+
 test('persistent chamber memory copies cleanly without mutating caller input', () => {
   const mem = { chalk: ['4,7', '3,7'], deathAt: { x: 3, y: 6 } };
   const g = createGame(0, mem);

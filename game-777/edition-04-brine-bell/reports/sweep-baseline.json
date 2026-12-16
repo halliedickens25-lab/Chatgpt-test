@@ -9,38 +9,53 @@
       "chambers": 100,
       "wins": 100,
       "winRate": 1,
-      "avgStepsOnWin": 15.94,
-      "avgSplashesOnWin": 3.09,
-      "hollowAnswers": 41,
+      "avgStepsOnWin": 14.07,
+      "avgSplashesOnWin": 3.08,
+      "nodeCounts": {
+        "the-hollow-answer": 35,
+        "twice-rung": 0,
+        "salt-drunk": 61,
+        "the-sluice-bargain": 36
+      },
       "lossReasons": {},
       "earliestLoss": null
     },
     "cautious": {
       "chambers": 100,
-      "wins": 59,
-      "winRate": 0.59,
-      "avgStepsOnWin": 18.86,
-      "avgSplashesOnWin": 2.81,
-      "hollowAnswers": 41,
+      "wins": 68,
+      "winRate": 0.68,
+      "avgStepsOnWin": 17.72,
+      "avgSplashesOnWin": 2.84,
+      "nodeCounts": {
+        "the-hollow-answer": 43,
+        "twice-rung": 0,
+        "salt-drunk": 43,
+        "the-sluice-bargain": 28
+      },
       "lossReasons": {
-        "timeout": 9,
-        "caught": 32
+        "caught": 27,
+        "timeout": 5
       },
       "earliestLoss": {
         "seed": 1,
-        "reason": "timeout"
+        "reason": "caught"
       }
     },
     "sloppy": {
       "chambers": 100,
-      "wins": 20,
-      "winRate": 0.2,
-      "avgStepsOnWin": 26.5,
-      "avgSplashesOnWin": 5.15,
-      "hollowAnswers": 39,
+      "wins": 27,
+      "winRate": 0.27,
+      "avgStepsOnWin": 24.48,
+      "avgSplashesOnWin": 4.59,
+      "nodeCounts": {
+        "the-hollow-answer": 39,
+        "twice-rung": 0,
+        "salt-drunk": 48,
+        "the-sluice-bargain": 12
+      },
       "lossReasons": {
-        "timeout": 7,
-        "caught": 73
+        "timeout": 5,
+        "caught": 68
       },
       "earliestLoss": {
         "seed": 0,

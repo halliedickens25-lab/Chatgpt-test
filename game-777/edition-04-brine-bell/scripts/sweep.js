@@ -66,14 +66,27 @@ function weightedWalkDistance(state, start, goal, brinePenalty) {
 }
 
 function stateKey(state) {
-  return `${state.player.x},${state.player.y}|${state.dredger.x},${state.dredger.y}|${state.pinPulled ? 1 : 0}|${state.echo}|${state.wetTurns}|${state.hollowAnswerUsed ? 1 : 0}`;
+  return [
+    state.player.x,
+    state.player.y,
+    state.dredger.x,
+    state.dredger.y,
+    state.pinPulled ? 1 : 0,
+    state.echo,
+    state.wetTurns,
+    state.brineStreak > 0 ? 1 : 0,
+    state.hollowAnswerUsed ? 1 : 0,
+    state.twiceRungUsed ? 1 : 0,
+    state.saltDrunkUsed ? 1 : 0,
+    state.sluiceBargainUsed ? 1 : 0,
+  ].join('|');
 }
 
 /**
- * Exact BFS over (player, dredger, pinPulled, echo, wetTurns, hollowAnswerUsed)
- * to prove solvability and act as the "sharp" ceiling pilot.
+ * Exact BFS over finite chamber state to prove solvability and act as
+ * the "sharp" ceiling pilot.
  */
-export function solveExact(seed, maxStates = 40000) {
+export function solveExact(seed, maxStates = 55000) {
   const start = createGame(seed);
   const seen = new Set([stateKey(start)]);
   const queue = [{ state: start, path: [] }];
@@ -92,7 +105,7 @@ export function solveExact(seed, maxStates = 40000) {
           steps: next.steps,
           splashes: next.splashes,
           teeth: next.teeth,
-          hollowTriggered: next.hollowAnswerUsed,
+          nodesTriggered: next.nodesTriggered,
           moves: [...moves, dir],
         };
       }
@@ -110,7 +123,7 @@ export function solveExact(seed, maxStates = 40000) {
     steps: 0,
     splashes: 0,
     teeth: 0,
-    hollowTriggered: false,
+    nodesTriggered: [],
     reason: seen.size >= maxStates ? 'budget' : 'unsolvable',
   };
 }
@@ -194,7 +207,7 @@ function playHeuristic(seed, mode, maxSteps = 52) {
     steps: state.steps,
     splashes: state.splashes,
     teeth: state.teeth,
-    hollowTriggered: state.hollowAnswerUsed,
+    nodesTriggered: state.nodesTriggered,
     reason: state.status === 'playing' ? 'timeout' : state.status,
   };
 }
@@ -207,13 +220,20 @@ export function runSweep(seedCount = 100) {
     let wins = 0;
     let totalSteps = 0;
     let totalSplashes = 0;
-    let hollowAnswers = 0;
+    const nodeCounts = {
+      'the-hollow-answer': 0,
+      'twice-rung': 0,
+      'salt-drunk': 0,
+      'the-sluice-bargain': 0,
+    };
     let earliestLoss = null;
     const lossReasons = {};
 
     for (let seed = 0; seed < seedCount; seed++) {
       const outcome = pilot === 'sharp' ? solveExact(seed) : playHeuristic(seed, pilot);
-      if (outcome.hollowTriggered) hollowAnswers += 1;
+      for (const id of outcome.nodesTriggered || []) {
+        nodeCounts[id] = (nodeCounts[id] || 0) + 1;
+      }
       if (outcome.won) {
         wins += 1;
         totalSteps += outcome.steps;
@@ -232,7 +252,7 @@ export function runSweep(seedCount = 100) {
       winRate: Number((wins / seedCount).toFixed(4)),
       avgStepsOnWin: wins > 0 ? Number((totalSteps / wins).toFixed(2)) : 0,
       avgSplashesOnWin: wins > 0 ? Number((totalSplashes / wins).toFixed(2)) : 0,
-      hollowAnswers,
+      nodeCounts,
       lossReasons,
       earliestLoss,
     };
