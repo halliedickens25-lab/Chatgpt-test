@@ -116,9 +116,31 @@
         color: var(--brass);
       }
 
+      .stat-val.is-wet {
+        color: #5998bd;
+      }
+
+      .sub-hud {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: #93aebf;
+        padding: 0 2px;
+      }
+
+      .sub-hud strong {
+        color: var(--foam);
+      }
+
+      .status-line.is-node {
+        color: var(--brass);
+      }
+
       .stage {
         position: relative;
-        width: min(100%, 54dvh);
+        width: min(100%, 50dvh);
         aspect-ratio: 1 / 1;
         border: 3px solid var(--slate);
         background: var(--void);
@@ -265,14 +287,19 @@
           <span id="hud-steps" class="stat-val">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">SPLASH</span>
-          <span id="hud-splashes" class="stat-val">0</span>
+          <span class="stat-label">BOOTS</span>
+          <span id="hud-boots" class="stat-val">DRY</span>
         </div>
         <div class="stat">
           <span class="stat-label">SLUICE</span>
-          <span id="hud-pin" class="stat-val">LOCKED</span>
+          <span id="hud-pin" class="stat-val">LOCK</span>
         </div>
       </section>
+
+      <div class="sub-hud" aria-label="Echo and Teeth">
+        <span>ECHO <strong id="hud-echo">0/2</strong></span>
+        <span>TEETH <strong id="hud-teeth">0</strong></span>
+      </div>
 
       <section class="stage">
         <canvas id="game-canvas" width="144" height="144" aria-label="Brine Bell chamber"></canvas>
@@ -286,7 +313,7 @@
         </div>
       </section>
 
-      <div id="status-line" class="status-line">2 SALT = 1 · BRINE = 2</div>
+      <div id="status-line" class="status-line">2 DRY = 1 · BRINE = 2 + WET</div>
 
       <nav class="dpad" aria-label="Move controls">
         <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move up">&#9650;</button>

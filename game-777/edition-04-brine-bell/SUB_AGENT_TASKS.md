@@ -6,9 +6,11 @@
 
 | ID | Task | Assignee | Allowed files | Definition of Done | Status |
 | --- | --- | --- | --- | --- | --- |
-| T-01 | Investigate and fix seed 43 unsolvable layout without breaking 99%+ solvability or skill spread | unassigned | `prototype/src/room.js`, `tests/game.test.js` | `solveExact(43).won === true`, 100-chamber sweep `sharp >= 0.99`, `sloppy <= 0.55`, `npm test` green | queued |
-| T-02 | Add Session 2 maze rule: persistent chalk trail carryover across chained chambers | unassigned | `prototype/src/{game,room,art,main}.js`, `tests/game.test.js` | Chalk from prior room renders on shared coordinates and survives retry rules; tests pin determinism | queued |
-| T-03 | Draft and test first named decision node (*The Hollow Answer*) as a pure module | unassigned | `prototype/src/nodes.js`, `tests/nodes.test.js` | One-sentence rule, finite deterministic inputs, exhaustive truth-table test, zero randomness | queued |
+| T-01 | Fix seed 43 unsolvable layout without breaking solvability or skill spread | lead | `prototype/src/room.js`, `tests/sweep.test.js` | `solveExact(43).won === true`, 100-chamber sweep `sharp === 1.0`, `sloppy <= 0.55`, `npm test` green | done (2026-12-16) |
+| T-02 | Add Session 2 maze rule: wet boots + persistent chalk/death cairn carryover | lead | `prototype/src/{game,art,main}.js`, `prototype/index.html`, `tests/game.test.js` | Damp prints drag noise; chalk & death cairn inject purely and persist via `localStorage`; tests pin determinism | done (2026-12-16) |
+| T-03 | Draft and test first named decision node (*The Hollow Answer*) as a pure module | lead | `prototype/src/nodes.js`, `prototype/src/game.js`, `tests/nodes.test.js`, `tests/game.test.js` | One-sentence rule, finite deterministic inputs, 64-case exhaustive truth-table test, wired into `stepPlayer` | done (2026-12-16) |
+| T-04 | Implement Session 3 nodes #2–#4 (*Twice-Rung*, *Salt-Drunk*, *The Sluice Bargain*) | unassigned | `prototype/src/nodes.js`, `prototype/src/game.js`, `tests/nodes.test.js` | Each has a 1-sentence rule, exhaustive truth table, and sweep `verdict === HOLDS` | queued |
+| T-05 | Silent 10-min mobile portrait playtest log (felt vs said) | human + lead | `CHAT-LOG.md`, `PROGRESS.md` | Written notes on confusion, tension, and whether *The Hollow Answer* felt earned or too frequent | queued |
 
 ## 2. Rules of engagement
 

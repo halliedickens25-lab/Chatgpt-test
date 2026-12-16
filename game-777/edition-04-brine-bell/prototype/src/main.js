@@ -1,18 +1,23 @@
 /**
- * Browser harness for BRINE BELL (Session 1).
- * Touch-first (swipe or tap tile direction or thumb D-pad), keyboard secondary.
+ * Browser harness for BRINE BELL (Session 2 — mobile portrait primary target).
+ * Touch-first (swipe, tap relative to miner, thumb D-pad), keyboard secondary.
+ * Persists chalk marks, death cairn, and Salt-Teeth locally in localStorage.
  * Zero network calls, zero audio required, zero dependencies.
  */
 import { createGame, stepPlayer, previewDredgerIntent } from './game.js';
 import { renderGame, TILE_PX } from './art.js';
 import { ROOM_SIZE } from './room.js';
 
+const STORAGE_KEY = 'brine-bell-ed04-memory-v1';
+
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const roomBadge = document.getElementById('hud-room');
 const stepBadge = document.getElementById('hud-steps');
-const splashBadge = document.getElementById('hud-splashes');
+const bootsBadge = document.getElementById('hud-boots');
 const pinBadge = document.getElementById('hud-pin');
+const teethBadge = document.getElementById('hud-teeth');
+const echoBadge = document.getElementById('hud-echo');
 const statusLine = document.getElementById('status-line');
 const overlay = document.getElementById('end-overlay');
 const overlayTitle = document.getElementById('end-title');
@@ -25,41 +30,97 @@ const nextTopBtn = document.getElementById('btn-next');
 canvas.width = ROOM_SIZE * TILE_PX;
 canvas.height = ROOM_SIZE * TILE_PX;
 
+function readStore() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { rooms: {}, teethTotal: 0, nodesSeen: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      rooms: parsed.rooms && typeof parsed.rooms === 'object' ? parsed.rooms : {},
+      teethTotal: Number(parsed.teethTotal) || 0,
+      nodesSeen: Array.isArray(parsed.nodesSeen) ? parsed.nodesSeen : [],
+    };
+  } catch {
+    return { rooms: {}, teethTotal: 0, nodesSeen: [] };
+  }
+}
+
+function writeStore(store) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // Private browsing or blocked storage — degrade silently.
+  }
+}
+
+let store = readStore();
 let seed = 0;
-let state = createGame(seed);
+let state = createGame(seed, store.rooms[String(seed)] || null);
 let tick = 0;
 let rippleAge = 99;
 let pointerStart = null;
+let savedEndState = false;
+
+function recordRunMemory() {
+  if (savedEndState) return;
+  savedEndState = true;
+  const key = String(seed);
+  const prev = store.rooms[key] || { chalk: [], deathAt: null };
+  const chalkSet = new Set([...(prev.chalk || []), ...state.visited]);
+  store.rooms[key] = {
+    chalk: Array.from(chalkSet).slice(-48),
+    deathAt: state.status === 'caught' ? { x: state.player.x, y: state.player.y } : null,
+  };
+  store.teethTotal += state.teeth;
+  for (const nid of state.nodesTriggered) {
+    if (!store.nodesSeen.includes(nid)) {
+      store.nodesSeen.push(nid);
+    }
+  }
+  writeStore(store);
+}
 
 function syncHud() {
   roomBadge.textContent = seed === 0 ? '00' : String(seed).padStart(2, '0');
   stepBadge.textContent = String(state.steps);
-  splashBadge.textContent = String(state.splashes);
-  pinBadge.textContent = state.pinPulled ? 'OPEN' : 'LOCKED';
+  bootsBadge.textContent = state.wetTurns > 0 ? `WET ${state.wetTurns}` : 'DRY';
+  bootsBadge.classList.toggle('is-wet', state.wetTurns > 0);
+  pinBadge.textContent = state.pinPulled ? 'OPEN' : 'LOCK';
   pinBadge.classList.toggle('is-open', state.pinPulled);
+  teethBadge.textContent = String(store.teethTotal + state.teeth);
+  echoBadge.textContent = state.wetTurns > 0 ? 'LOUD' : state.echo === 1 ? '1/2' : '0/2';
+
+  statusLine.classList.toggle('is-node', Boolean(state.lastEvent.nodeId));
 
   if (state.status === 'cleared') {
+    recordRunMemory();
+    const nodeNote = state.nodesTriggered.length > 0 ? ' · HOLLOW ANSWER' : '';
     statusLine.textContent = 'SLUICE CLEARED';
     overlayTitle.textContent = 'CLEARED';
-    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash`;
+    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash${nodeNote}`;
     primaryBtn.textContent = 'NEXT CHAMBER';
     overlay.hidden = false;
   } else if (state.status === 'caught') {
+    recordRunMemory();
     statusLine.textContent = 'DREDGER CAUGHT YOU';
     overlayTitle.textContent = 'CAUGHT';
-    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash`;
+    overlayMeta.textContent = `${state.steps} steps · ${state.splashes} splash · chalk saved`;
     primaryBtn.textContent = 'RETRY';
     overlay.hidden = false;
   } else {
     overlay.hidden = true;
-    if (state.lastEvent.splashed) {
-      statusLine.textContent = 'SPLASH! DREDGER x2';
+    if (state.lastEvent.nodeId && state.lastEvent.message) {
+      statusLine.textContent = state.lastEvent.message;
+    } else if (state.lastEvent.splashed) {
+      statusLine.textContent = 'SPLASH! LUNGE x2 · BOOTS WET';
+    } else if (state.lastEvent.wetStep) {
+      statusLine.textContent = 'WET PRINT — DREDGER STEPS';
     } else if (state.lastEvent.pulledPin) {
       statusLine.textContent = 'PIN PULLED — NORTH OPEN';
     } else if (state.lastEvent.snagged) {
       statusLine.textContent = 'SNAGGED ON PILLAR';
     } else if (state.steps === 0) {
-      statusLine.textContent = '2 SALT = 1 · BRINE = 2';
+      statusLine.textContent = '2 DRY = 1 · BRINE = 2 + WET';
     } else if (state.echo === 1) {
       statusLine.textContent = 'HEARING YOU — NEXT STEP';
     } else {
@@ -81,12 +142,12 @@ function handleMove(dir) {
 
 function loadRoom(nextSeed) {
   seed = nextSeed;
-  state = createGame(seed);
+  savedEndState = false;
+  state = createGame(seed, store.rooms[String(seed)] || null);
   rippleAge = 99;
   syncHud();
 }
 
-// Keyboard controls
 window.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   if (state.status !== 'playing' && (key === 'enter' || key === ' ')) {
@@ -115,7 +176,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Touch / pointer swipe OR tap relative to player on canvas
 canvas.addEventListener('pointerdown', (e) => {
   if (state.status !== 'playing') return;
   pointerStart = { x: e.clientX, y: e.clientY };
@@ -140,7 +200,6 @@ canvas.addEventListener('pointerup', (e) => {
     return;
   }
 
-  // Short tap: step toward tapped quadrant relative to player cell
   const rect = canvas.getBoundingClientRect();
   const tx = ((e.clientX - rect.left) / rect.width) * ROOM_SIZE;
   const ty = ((e.clientY - rect.top) / rect.height) * ROOM_SIZE;
@@ -154,7 +213,6 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-// Thumb D-pad buttons
 for (const btn of document.querySelectorAll('[data-dir]')) {
   btn.addEventListener('click', () => handleMove(btn.dataset.dir));
 }
@@ -169,7 +227,7 @@ nextTopBtn.addEventListener('click', () => loadRoom(seed + 1));
 
 function frame() {
   tick += 1;
-  if (rippleAge < 30) rippleAge += 1;
+  if (rippleAge < 34) rippleAge += 1;
   renderGame(ctx, state, previewDredgerIntent(state), { tick, rippleAge });
   requestAnimationFrame(frame);
 }

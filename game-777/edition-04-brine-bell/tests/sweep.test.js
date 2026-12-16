@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runSweep, solveExact } from '../scripts/sweep.js';
 
-test('room 0 is solvable by the exact solver', () => {
-  const res = solveExact(0);
-  assert.equal(res.won, true);
-  assert.ok(res.steps >= 8);
+test('room 0 and previously broken seed 43 are solvable by the exact solver', () => {
+  const res0 = solveExact(0);
+  assert.equal(res0.won, true);
+  assert.ok(res0.steps >= 8);
+  const res43 = solveExact(43);
+  assert.equal(res43.won, true);
 });
 
 test('balance sweep is deterministic and separates sharp from sloppy pilots', () => {

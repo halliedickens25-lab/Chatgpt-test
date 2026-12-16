@@ -20,4 +20,4 @@ npm run sweep    # deterministic 100-chamber bot sweep -> reports/sweep-summary.
 
 ## Current state
 
-Session 1 build: one 9×9 chamber (`chamber-00` plus seeded variants), one verb (`STEP`), one enemy (`Dredger`), one failure (`CAUGHT`). See `PROGRESS.md` for live state and next steps.
+Session 2 build: 9×9 chamber (`chamber-00` + 100% solvable seeded variants), one verb (`STEP`), one blind enemy (`Dredger`), wet-boots + persistent chalk/death-cairn maze rule, and named decision node #1 (*The Hollow Answer*). 16/16 tests pass; sweep verdict `HOLDS` (`100% / 59% / 20%`). Primary target: **mobile phone portrait** (`8 hrs/week` cadence). See `PROGRESS.md` for live state and Session 3 next steps.

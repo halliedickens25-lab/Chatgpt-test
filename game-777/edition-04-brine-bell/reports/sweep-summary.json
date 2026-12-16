@@ -7,42 +7,40 @@
   "byPilot": {
     "sharp": {
       "chambers": 100,
-      "wins": 99,
-      "winRate": 0.99,
-      "avgStepsOnWin": 15.44,
-      "avgSplashesOnWin": 3.45,
-      "lossReasons": {
-        "unsolvable": 1
-      },
-      "earliestLoss": {
-        "seed": 43,
-        "reason": "unsolvable"
-      }
+      "wins": 100,
+      "winRate": 1,
+      "avgStepsOnWin": 15.94,
+      "avgSplashesOnWin": 3.09,
+      "hollowAnswers": 41,
+      "lossReasons": {},
+      "earliestLoss": null
     },
     "cautious": {
       "chambers": 100,
-      "wins": 67,
-      "winRate": 0.67,
-      "avgStepsOnWin": 21.9,
-      "avgSplashesOnWin": 3.55,
+      "wins": 59,
+      "winRate": 0.59,
+      "avgStepsOnWin": 18.86,
+      "avgSplashesOnWin": 2.81,
+      "hollowAnswers": 41,
       "lossReasons": {
-        "timeout": 8,
-        "caught": 25
+        "timeout": 9,
+        "caught": 32
       },
       "earliestLoss": {
-        "seed": 2,
+        "seed": 1,
         "reason": "timeout"
       }
     },
     "sloppy": {
       "chambers": 100,
-      "wins": 29,
-      "winRate": 0.29,
-      "avgStepsOnWin": 24.59,
-      "avgSplashesOnWin": 4.76,
+      "wins": 20,
+      "winRate": 0.2,
+      "avgStepsOnWin": 26.5,
+      "avgSplashesOnWin": 5.15,
+      "hollowAnswers": 39,
       "lossReasons": {
-        "timeout": 8,
-        "caught": 63
+        "timeout": 7,
+        "caught": 73
       },
       "earliestLoss": {
         "seed": 0,

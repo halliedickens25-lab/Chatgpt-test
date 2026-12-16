@@ -129,6 +129,80 @@ test('simulation is pure and deterministic for identical input sequences', () =>
   assert.ok(legalMoves(createGame(0)).length >= 2);
 });
 
+test('wet boots drag brine onto dry salt for 1 damp step, pulling 1 Dredger step before drying', () => {
+  const g0 = createGame(0);
+  const besideBrine = {
+    ...g0,
+    player: { x: 4, y: 6 },
+    dredger: { x: 4, y: 1, facing: 'down', lastStride: 0 },
+  };
+  // Step onto brine (4, 5): splashes, sets wetTurns = 1, Dredger lunges 2 to (4, 3).
+  const wet = stepPlayer(besideBrine, 'up').state;
+  assert.equal(wet.wetTurns, 1);
+  assert.equal(wet.dredger.lastStride, 2);
+  assert.deepEqual({ x: wet.dredger.x, y: wet.dredger.y }, { x: 4, y: 3 });
+
+  // Step down onto dry salt (4, 6) while wet: leaves damp print, wetTurns 1 -> 0, Dredger moves 1.
+  assert.equal(tileAt(wet.room, 4, 6), TILE.SALT);
+  const damp = stepPlayer(wet, 'down').state;
+  assert.equal(damp.wetTurns, 0);
+  assert.equal(damp.lastEvent.wetStep, true);
+  assert.ok(damp.dampTiles.includes('4,6'));
+  assert.equal(damp.dredger.lastStride, 1);
+
+  // Next dry step left onto (3, 6): boots are dry again -> quiet +1 echo, Dredger waits.
+  assert.equal(tileAt(damp.room, 3, 6), TILE.SALT);
+  const dryAgain = stepPlayer(damp, 'left').state;
+  assert.equal(dryAgain.echo, 1);
+  assert.equal(dryAgain.dredger.lastStride, 0);
+});
+
+test('The Hollow Answer triggers once on dry blind flank and ignores face-on contact', () => {
+  const g0 = createGame(0);
+  // Facing left directly toward player at (4, 7): must NOT fire.
+  const faceOn = {
+    ...g0,
+    echo: 0,
+    wetTurns: 0,
+    player: { x: 3, y: 7 },
+    dredger: { x: 5, y: 7, facing: 'left', lastStride: 0 },
+  };
+  const missed = stepPlayer(faceOn, 'right').state;
+  assert.equal(missed.hollowAnswerUsed, false);
+  assert.equal(missed.teeth, 0);
+  assert.equal(missed.echo, 1);
+
+  // Facing right (away from player at (4, 7)): fires once, lunges right to (6, 7), tooth +1.
+  const flank = {
+    ...g0,
+    echo: 0,
+    wetTurns: 0,
+    player: { x: 3, y: 7 },
+    dredger: { x: 5, y: 7, facing: 'right', lastStride: 0 },
+  };
+  const first = stepPlayer(flank, 'right').state;
+  assert.equal(first.status, 'playing');
+  assert.equal(first.hollowAnswerUsed, true);
+  assert.equal(first.teeth, 1);
+  assert.equal(first.echo, 0);
+  assert.equal(first.lastEvent.nodeId, 'the-hollow-answer');
+  assert.deepEqual(first.nodesTriggered, ['the-hollow-answer']);
+  assert.deepEqual({ x: first.dredger.x, y: first.dredger.y }, { x: 6, y: 7 });
+
+  // Does not re-trigger in the same chamber.
+  const second = stepPlayer(first, 'right').state;
+  assert.equal(second.teeth, 1);
+  assert.equal(second.lastEvent.nodeId, null);
+});
+
+test('persistent chamber memory copies cleanly without mutating caller input', () => {
+  const mem = { chalk: ['4,7', '3,7'], deathAt: { x: 3, y: 6 } };
+  const g = createGame(0, mem);
+  assert.deepEqual(g.memory, mem);
+  mem.chalk.push('9,9');
+  assert.deepEqual(g.memory.chalk, ['4,7', '3,7']);
+});
+
 test('room generation is deterministic by seed across 20 chambers', () => {
   for (let seed = 0; seed < 20; seed++) {
     assert.deepEqual(buildRoom(seed), buildRoom(seed));

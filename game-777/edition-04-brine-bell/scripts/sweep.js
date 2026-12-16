@@ -65,14 +65,17 @@ function weightedWalkDistance(state, start, goal, brinePenalty) {
   return 999;
 }
 
+function stateKey(state) {
+  return `${state.player.x},${state.player.y}|${state.dredger.x},${state.dredger.y}|${state.pinPulled ? 1 : 0}|${state.echo}|${state.wetTurns}|${state.hollowAnswerUsed ? 1 : 0}`;
+}
+
 /**
- * Exact BFS over (player, dredger, pinPulled, echo) to prove solvability and act as
- * the "sharp" ceiling pilot. Capped at maxStates to stay fast in CI.
+ * Exact BFS over (player, dredger, pinPulled, echo, wetTurns, hollowAnswerUsed)
+ * to prove solvability and act as the "sharp" ceiling pilot.
  */
-export function solveExact(seed, maxStates = 25000) {
+export function solveExact(seed, maxStates = 40000) {
   const start = createGame(seed);
-  const startKey = `${start.player.x},${start.player.y}|${start.dredger.x},${start.dredger.y}|${start.pinPulled ? 1 : 0}|${start.echo}`;
-  const seen = new Set([startKey]);
+  const seen = new Set([stateKey(start)]);
   const queue = [{ state: start, path: [] }];
   let head = 0;
 
@@ -84,18 +87,32 @@ export function solveExact(seed, maxStates = 25000) {
       const { state: next, accepted } = stepPlayer(state, dir);
       if (!accepted) continue;
       if (next.status === 'cleared') {
-        return { won: true, steps: next.steps, splashes: next.splashes, moves: [...moves, dir] };
+        return {
+          won: true,
+          steps: next.steps,
+          splashes: next.splashes,
+          teeth: next.teeth,
+          hollowTriggered: next.hollowAnswerUsed,
+          moves: [...moves, dir],
+        };
       }
       if (next.status === 'caught') continue;
 
-      const key = `${next.player.x},${next.player.y}|${next.dredger.x},${next.dredger.y}|${next.pinPulled ? 1 : 0}|${next.echo}`;
+      const key = stateKey(next);
       if (seen.has(key)) continue;
       seen.add(key);
       queue.push({ state: next, path: [...moves, dir] });
     }
   }
 
-  return { won: false, steps: 0, splashes: 0, reason: seen.size >= maxStates ? 'budget' : 'unsolvable' };
+  return {
+    won: false,
+    steps: 0,
+    splashes: 0,
+    teeth: 0,
+    hollowTriggered: false,
+    reason: seen.size >= maxStates ? 'budget' : 'unsolvable',
+  };
 }
 
 function playHeuristic(seed, mode, maxSteps = 52) {
@@ -176,6 +193,8 @@ function playHeuristic(seed, mode, maxSteps = 52) {
     won: state.status === 'cleared',
     steps: state.steps,
     splashes: state.splashes,
+    teeth: state.teeth,
+    hollowTriggered: state.hollowAnswerUsed,
     reason: state.status === 'playing' ? 'timeout' : state.status,
   };
 }
@@ -188,11 +207,13 @@ export function runSweep(seedCount = 100) {
     let wins = 0;
     let totalSteps = 0;
     let totalSplashes = 0;
+    let hollowAnswers = 0;
     let earliestLoss = null;
     const lossReasons = {};
 
     for (let seed = 0; seed < seedCount; seed++) {
       const outcome = pilot === 'sharp' ? solveExact(seed) : playHeuristic(seed, pilot);
+      if (outcome.hollowTriggered) hollowAnswers += 1;
       if (outcome.won) {
         wins += 1;
         totalSteps += outcome.steps;
@@ -211,6 +232,7 @@ export function runSweep(seedCount = 100) {
       winRate: Number((wins / seedCount).toFixed(4)),
       avgStepsOnWin: wins > 0 ? Number((totalSteps / wins).toFixed(2)) : 0,
       avgSplashesOnWin: wins > 0 ? Number((totalSplashes / wins).toFixed(2)) : 0,
+      hollowAnswers,
       lossReasons,
       earliestLoss,
     };

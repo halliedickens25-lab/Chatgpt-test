@@ -1,19 +1,25 @@
 /**
- * Pure deterministic turn simulation for BRINE BELL (Session 1).
+ * Pure deterministic turn simulation for BRINE BELL (Session 2).
  *
- * One room. One verb (STEP). One enemy (the blind Dredger). One failure (caught).
+ * One verb (STEP). One blind enemy (Dredger). One failure (CAUGHT).
  *
- * Acoustic rule:
- *   - Stepping onto dry salt makes a soft scrape (+1 echo). When echo reaches 2,
- *     the blind Dredger takes 1 step and echo resets to 0.
- *   - Stepping into shallow brine splashes loudly: the Dredger immediately lunges
- *     2 steps toward you and echo resets to 0.
+ * Acoustic + maze rules:
+ *   - Dry salt with dry boots adds +1 echo. When echo reaches 2, the Dredger
+ *     takes 1 step and echo resets to 0.
+ *   - Shallow brine splashes loudly: the Dredger lunges 2 steps immediately,
+ *     echo resets to 0, and your boots soak for WET_BOOTS_TURNS steps.
+ *   - Stepping onto dry salt with wet boots leaves damp prints, reduces wetTurns
+ *     by 1, resets echo, and pulls 1 immediate Dredger step (dragging brine!).
+ *   - Persistent chamber memory ({ chalk, deathAt }) lets prior runs mark the
+ *     salt without mutating input state or touching storage here.
  *
- * The Dredger is blind and hunts greedily along the louder axis toward the player,
- * sliding onto the secondary axis if a pillar blocks it. It cannot plan detours,
- * so sharp players can both out-pace it on dry salt and snag it behind pillars.
+ * Authored edge-decision node wired here:
+ *   - "The Hollow Answer" (see prototype/src/nodes.js)
  */
 import { buildRoom, cloneRoom, tileAt, TILE } from './room.js';
+import { evaluateHollowAnswer } from './nodes.js';
+
+export const WET_BOOTS_TURNS = 1;
 
 export const DIRS = {
   up: { dx: 0, dy: -1, label: 'N' },
@@ -22,8 +28,23 @@ export const DIRS = {
   right: { dx: 1, dy: 0, label: 'E' },
 };
 
-export function createGame(seed = 0) {
+function normalizeMemory(memory) {
+  if (!memory) {
+    return { chalk: [], deathAt: null };
+  }
+  const chalk = Array.isArray(memory.chalk) ? memory.chalk.slice() : [];
+  const deathAt =
+    memory.deathAt &&
+    typeof memory.deathAt.x === 'number' &&
+    typeof memory.deathAt.y === 'number'
+      ? { x: memory.deathAt.x, y: memory.deathAt.y }
+      : null;
+  return { chalk, deathAt };
+}
+
+export function createGame(seed = 0, memory = null) {
   const room = buildRoom(seed);
+  const startKey = `${room.playerStart.x},${room.playerStart.y}`;
   return {
     room,
     seed: room.seed,
@@ -35,19 +56,30 @@ export function createGame(seed = 0) {
       facing: 'down',
       lastStride: 0,
     },
-    echo: 0, // 0 = quiet, 1 = Dredger heard a scrape and moves on next dry step
+    echo: 0, // 0 = silent, 1 = Dredger heard a scrape and steps on next dry move
+    wetTurns: 0, // remaining dry steps before soaked boots dry out
     pinPulled: false,
     steps: 0,
     splashes: 0,
+    teeth: 0,
+    hollowAnswerUsed: false,
+    nodesTriggered: [],
+    dampTiles: [],
+    memory: normalizeMemory(memory),
     lastEvent: {
       type: 'start',
       splashed: false,
+      wetStep: false,
       pulledPin: false,
       dredgerMoved: 0,
       rippleAt: null,
       snagged: false,
+      nodeId: null,
+      nodeName: null,
+      message: null,
+      toothAt: null,
     },
-    visited: [`${room.playerStart.x},${room.playerStart.y}`],
+    visited: [startKey],
   };
 }
 
@@ -57,9 +89,13 @@ export function cloneState(state) {
     room: cloneRoom(state.room),
     player: { ...state.player },
     dredger: { ...state.dredger },
+    nodesTriggered: state.nodesTriggered.slice(),
+    dampTiles: state.dampTiles.slice(),
+    memory: normalizeMemory(state.memory),
     lastEvent: {
       ...state.lastEvent,
       rippleAt: state.lastEvent.rippleAt ? { ...state.lastEvent.rippleAt } : null,
+      toothAt: state.lastEvent.toothAt ? { ...state.lastEvent.toothAt } : null,
     },
     visited: state.visited.slice(),
   };
@@ -95,18 +131,28 @@ function chooseFacing(dx, dy, fallback) {
 export function nextDredgerStep(state, dredgerPos = state.dredger, targetPos = state.player) {
   const dx = targetPos.x - dredgerPos.x;
   const dy = targetPos.y - dredgerPos.y;
-  if (dx === 0 && dy === 0) return { x: dredgerPos.x, y: dredgerPos.y, moved: false, facing: state.dredger.facing };
+  if (dx === 0 && dy === 0) {
+    return { x: dredgerPos.x, y: dredgerPos.y, moved: false, facing: state.dredger.facing };
+  }
 
   const stepX = dx === 0 ? 0 : Math.sign(dx);
   const stepY = dy === 0 ? 0 : Math.sign(dy);
 
   const candidates = [];
   if (Math.abs(dy) >= Math.abs(dx)) {
-    if (stepY !== 0) candidates.push({ x: dredgerPos.x, y: dredgerPos.y + stepY, facing: stepY > 0 ? 'down' : 'up' });
-    if (stepX !== 0) candidates.push({ x: dredgerPos.x + stepX, y: dredgerPos.y, facing: stepX > 0 ? 'right' : 'left' });
+    if (stepY !== 0) {
+      candidates.push({ x: dredgerPos.x, y: dredgerPos.y + stepY, facing: stepY > 0 ? 'down' : 'up' });
+    }
+    if (stepX !== 0) {
+      candidates.push({ x: dredgerPos.x + stepX, y: dredgerPos.y, facing: stepX > 0 ? 'right' : 'left' });
+    }
   } else {
-    if (stepX !== 0) candidates.push({ x: dredgerPos.x + stepX, y: dredgerPos.y, facing: stepX > 0 ? 'right' : 'left' });
-    if (stepY !== 0) candidates.push({ x: dredgerPos.x, y: dredgerPos.y + stepY, facing: stepY > 0 ? 'down' : 'up' });
+    if (stepX !== 0) {
+      candidates.push({ x: dredgerPos.x + stepX, y: dredgerPos.y, facing: stepX > 0 ? 'right' : 'left' });
+    }
+    if (stepY !== 0) {
+      candidates.push({ x: dredgerPos.x, y: dredgerPos.y + stepY, facing: stepY > 0 ? 'down' : 'up' });
+    }
   }
 
   for (const c of candidates) {
@@ -156,6 +202,9 @@ export function stepPlayer(currentState, dirName) {
     return { state: currentState, accepted: false };
   }
 
+  const echoBefore = currentState.echo;
+  const wetTurnsBefore = currentState.wetTurns;
+
   const next = cloneState(currentState);
   next.player = { x: nx, y: ny };
   next.steps += 1;
@@ -172,10 +221,15 @@ export function stepPlayer(currentState, dirName) {
     next.lastEvent = {
       type: 'caught',
       splashed: false,
+      wetStep: false,
       pulledPin: false,
       dredgerMoved: 0,
       rippleAt: { x: nx, y: ny },
       snagged: false,
+      nodeId: null,
+      nodeName: null,
+      message: null,
+      toothAt: null,
     };
     return { state: next, accepted: true };
   }
@@ -194,22 +248,72 @@ export function stepPlayer(currentState, dirName) {
     next.lastEvent = {
       type: 'cleared',
       splashed: false,
+      wetStep: false,
       pulledPin,
       dredgerMoved: 0,
       rippleAt: null,
       snagged: false,
+      nodeId: null,
+      nodeName: null,
+      message: null,
+      toothAt: null,
     };
     return { state: next, accepted: true };
   }
 
-  // Acoustic rule: dry salt = +1 echo (Dredger moves 1 at echo 2); brine = lunge 2 now.
   const tile = tileAt(next.room, nx, ny);
   const splashed = tile === TILE.BRINE;
+
+  // Evaluate authored decision node 1: "The Hollow Answer".
+  const hollow = evaluateHollowAnswer({
+    room: next.room,
+    playerAfter: next.player,
+    dredger: next.dredger,
+    echoBefore,
+    wetTurnsBefore,
+    splashed,
+    alreadyTriggered: next.hollowAnswerUsed,
+  });
+
+  if (hollow.triggered) {
+    next.hollowAnswerUsed = true;
+    next.nodesTriggered.push(hollow.nodeId);
+    next.teeth += 1;
+    next.echo = hollow.echoNext;
+    next.dredger = { ...hollow.dredgerNext };
+    next.lastEvent = {
+      type: 'node',
+      splashed: false,
+      wetStep: false,
+      pulledPin,
+      dredgerMoved: hollow.dredgerNext.lastStride,
+      rippleAt: { x: nx, y: ny },
+      snagged: false,
+      nodeId: hollow.nodeId,
+      nodeName: hollow.name,
+      message: hollow.message,
+      toothAt: hollow.toothAt,
+    };
+    return { state: next, accepted: true };
+  }
+
+  // Acoustic + wet-boots rule.
   let strideBudget = 0;
+  let wetStep = false;
   if (splashed) {
     next.splashes += 1;
+    next.wetTurns = WET_BOOTS_TURNS;
     next.echo = 0;
     strideBudget = 2;
+  } else if (wetTurnsBefore > 0) {
+    // Soaked boots drag brine onto dry salt: leaves damp marks and forces 1 Dredger step.
+    wetStep = true;
+    next.wetTurns = wetTurnsBefore - 1;
+    next.echo = 0;
+    strideBudget = 1;
+    if (!next.dampTiles.includes(visitKey)) {
+      next.dampTiles.push(visitKey);
+    }
   } else {
     next.echo += 1;
     if (next.echo >= 2) {
@@ -239,20 +343,25 @@ export function stepPlayer(currentState, dirName) {
 
   next.dredger.lastStride = moved;
   next.lastEvent = {
-    type: next.status === 'caught' ? 'caught' : splashed ? 'splash' : pulledPin ? 'pin' : 'step',
+    type: next.status === 'caught' ? 'caught' : splashed ? 'splash' : pulledPin ? 'pin' : wetStep ? 'wet-step' : 'step',
     splashed,
+    wetStep,
     pulledPin,
     dredgerMoved: moved,
     rippleAt: splashed || pulledPin ? { x: nx, y: ny } : null,
     snagged,
+    nodeId: null,
+    nodeName: null,
+    message: null,
+    toothAt: null,
   };
 
   return { state: next, accepted: true };
 }
 
 /**
- * Preview where the Dredger would step if the player lands at (px, py).
- * Used for the honest telegraph arrow — never cheats because it calls nextDredgerStep.
+ * Preview where the Dredger would step if armed (echo === 1 or boots wet).
+ * Never cheats because it calls nextDredgerStep directly.
  */
 export function previewDredgerIntent(state) {
   if (state.status !== 'playing') return null;
@@ -262,6 +371,6 @@ export function previewDredgerIntent(state) {
     y: step.y,
     facing: step.facing,
     blocked: !step.moved,
-    armed: state.echo === 1,
+    armed: state.echo === 1 || state.wetTurns > 0,
   };
 }

@@ -83,7 +83,7 @@ function isWalkable(tiles, x, y, allowExit) {
   return true;
 }
 
-function reachable(tiles, start, goal, allowExit) {
+function reachable(tiles, start, goal, allowExit, blockedSet = null) {
   const seen = new Set([`${start.x},${start.y}`]);
   const queue = [start];
   const dirs = [
@@ -100,6 +100,7 @@ function reachable(tiles, start, goal, allowExit) {
       const ny = cur.y + dy;
       const key = `${nx},${ny}`;
       if (seen.has(key)) continue;
+      if (blockedSet && blockedSet.has(key) && key !== `${goal.x},${goal.y}`) continue;
       if (!isWalkable(tiles, nx, ny, allowExit)) continue;
       seen.add(key);
       queue.push({ x: nx, y: ny });
@@ -179,6 +180,19 @@ export function buildRoom(seed = 0) {
       !reachable(tiles, pin, { x: exit.x, y: exit.y + 1 }, false) ||
       !reachable(tiles, dredgerStart, playerStart, false)
     ) {
+      continue;
+    }
+
+    // Prevent single-choke pin traps (e.g. seed 43): player must be able to reach
+    // the pin without walking through the Dredger's start tile or its orthogonal ring.
+    const dredgerZone = new Set([
+      `${dredgerStart.x},${dredgerStart.y}`,
+      `${dredgerStart.x + 1},${dredgerStart.y}`,
+      `${dredgerStart.x - 1},${dredgerStart.y}`,
+      `${dredgerStart.x},${dredgerStart.y + 1}`,
+      `${dredgerStart.x},${dredgerStart.y - 1}`,
+    ]);
+    if (!reachable(tiles, playerStart, pin, false, dredgerZone)) {
       continue;
     }
 

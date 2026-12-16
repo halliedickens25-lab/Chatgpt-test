@@ -18,3 +18,16 @@
   - Do not create Google Calendar events for sub-daily cadence (rejected by API).
   - Do not touch `Minime` (`fzrfuckydeerxaqxjwbw`) or `dead-air-clock` (`fhenjjipflnidvbmovvn`).
   - Do not promise that a cron job can launch a new agent session.
+
+## 2026-12-16 — Session 2 (maze rule + first named node)
+
+- **Author confirmed:** Keep working title `BRINE BELL`; realistic pace `8 hrs/week`; primary target `mobile phone portrait`.
+- **Clock verified:** `brine-bell-clock` (`uzspcnhclqgrsvhgfuxv`) recorded 3 rows including live `pg_cron` fire at `2026-12-16 07:00:00.04 UTC`.
+- **Delivered:**
+  - Fixed seed `43` via `dredgerZone` reachability guard in `prototype/src/room.js` (`sharp` = `100/100`).
+  - Added maze rule: soaked boots (`WET_BOOTS_TURNS = 1`) drag brine onto the next dry salt tile (damp print + immediate 1-step Dredger move), plus pure persistent chamber memory (`chalk` + `deathAt`) persisted in `localStorage` by `main.js`.
+  - Added `prototype/src/nodes.js` with named node #1 ***The Hollow Answer*** (dry boots + `echo === 0` + dry salt + Dredger orthogonal with horn turned away → blind lunge past, `echo` stays `0`, Salt-Tooth `+1`, once per chamber) and 64-case exhaustive test (`tests/nodes.test.js`).
+  - Updated portrait HUD (`BOOTS`, `ECHO`, `TEETH`, shorter `.stage` cap for SE-height phones).
+- **Self-correction caught by sweep (do not retry):**
+  - `WET_BOOTS_TURNS = 2` dropped `cautious` to `49%` (`BROKEN: < 55%`) and left seed `2` unsolvable. Trimming soaked boots to `1` damp step restored `HOLDS` (`sharp: 100%`, `cautious: 59%`, `sloppy: 20%`).
+  - Tightened *The Hollow Answer* to check Dredger facing so the white horn sprite carries real mechanical weight (still fires ~40% in bot sweeps — watch in human playtest).

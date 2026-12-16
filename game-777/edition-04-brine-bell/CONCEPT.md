@@ -20,10 +20,10 @@ Deep void `#0e1b24`, wet slate `#2b4152`, dry salt `#dcd5c1`, shallow brine `#2d
 
 ## Planned spine (not yet built)
 
-1. **Maze rule (Session 2):** Persistent chalked boot-tracks across chambers (*the maze remembers*) and chamber-to-chamber tide depth.
+1. **Maze rule (Session 2 — built):** Soaked boots trail brine onto the next dry salt tile (damp print + immediate 1-step Dredger pull), and prior runs leave persistent chalk marks and a death cairn (*the maze remembers*).
 2. **First five named edge-decision nodes (Sessions 2–3):** Deterministic, finite, one-sentence rules shipped before adding content:
    - *The Toll of the Dry Boot* — Dry boots + unbanked salt-debt at a dry gate → gate asks to flood your lane or claim half the debt.
-   - *The Hollow Answer* — Zero echo + Dredger adjacent → Dredger passes blind and drops a shed tooth.
+   - *The Hollow Answer* **(built)** — Dry boots + `echo === 0` + dry salt step onto the Dredger's blind flank (horn turned away) → blind lunge past, `echo` stays `0`, drops a Salt-Tooth.
    - *Twice-Rung* — Stepping on an old chalk mark → echo fires from the marked tile instead of your feet.
    - *The Sluice Bargain* — Low lantern oil + exit unlatched → exit relocks unless you snuff the lamp and cross blind.
    - *Salt-Drunk* — Three consecutive brine steps while hurt → next bump lunges forward instead of halting.
