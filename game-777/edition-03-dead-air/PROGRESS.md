@@ -211,3 +211,20 @@ Then the design change, measured across ten candidate settings:
 Result: sharp 100%, human 96%, sloppy 38%, verdict HOLDS. Above a 0.22 floor it becomes a wall
 (sharp 81%), so 0.20 is the highest fair setting. Tests updated: 27/27. The residual lack of
 tension is recorded above as a rough edge with the reason it cannot be fixed by moving the band.
+
+### 2026-12-16 — the staircase, and the frontier
+
+The band was not the problem, so I stopped moving it and changed the shape of failure instead. Both
+edges were instantly lethal, which made every night 0% or 100% with nothing tunable between; being
+noticed and going dark now issue warnings (three and the station is gone), warnings compound into a
+higher heat floor, the top of the dial is scrutinised toward dawn, and the rest programme tightens
+from 30 s to about 17 s. Measured: sharp 100%, human 98%, sloppy 10%, verdict holds, 28/28 tests.
+
+Two things I got wrong and wrote down so they are not repeated: compressing the *whole* schedule
+made the night easier (starvation is the lethal edge, so anything that shortens dead air buys
+survival), and the test suite and the sweep were flying different pilots — the sweep reported a 98%
+survivor while the test lost four seeds in six. There is one pilot now, shared.
+
+The rough edge above is now narrower but not gone: the dial stops binding for a 550 ms operator
+(98%), and buying tension with scrutiny costs the sharp pilot its perfect record (1.08 → sharp 94%).
+The next lever is intrusion cadence, not the band.

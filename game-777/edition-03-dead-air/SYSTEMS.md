@@ -204,3 +204,87 @@ Measured, 48 nights per pilot, 2026-12-16:
 Above 0.22 the ramp becomes a wall rather than a knife edge: sharp falls to 81% and the game
 punishes precision. 0.20 is the highest floor that stays fair. The remaining tension problem is
 recorded in `PROGRESS.md` as an open rough edge, not hidden.
+
+
+## 9. The night is a staircase (2026-12-16, later the same night)
+
+The band was fixed twice and the tension still would not come. The reason was structural: both
+edges of the band were **instantly lethal on a timer**, so every night was a binary outcome. An
+operator either never touched an edge and survived, or touched one and died. Measured across ten
+band settings and five scrutiny settings, the sweep swapped 100% survival for roughly 0% across a
+single step of 0.02. There was no setting in between to tune into, because the game had no shape
+in between.
+
+### What replaced it
+
+- **Warnings.** Being noticed, or going dark, no longer ends the night. It costs signal (−25 for
+  being noticed, +20 for dead air), resets the offending timer, and issues a warning. Three
+  warnings and the station is gone. `WARNING_LIMIT = 3`.
+- **Warnings compound.** Each one adds `WATCH_AFTER_WARNING = 0.25` to the heat floor, scaled by
+  the station's actual audience. After two warnings the usable part of the band is narrow enough
+  that the endgame has to be played rather than parked.
+- **Scrutiny.** `SCRUTINY_DAWN = 1.05`. Late in the night the *top* of the dial is itself
+  suspicious: heat accrues from how close you live to the ceiling, not only from crossing it. The
+  practical working ceiling drops to roughly 85% of the band top, so the night is a squeeze
+  between a rising floor and a lowerable ceiling rather than a climb.
+- **Rest tightens.** `REST_TIGHTEN = 0.45`. Only `rest` programmes shorten (30 s at 03:00 → about
+  17 s by 06:00). The safe programme is what an operator lives on; taking it away is what asks for
+  a decision late at night. Starvation and hit programmes are deliberately untouched — see below.
+
+### Dead ends, measured, do not repeat
+
+- **Compressing the whole schedule made the night easier** (human 96% → 100%). It shortens the
+  starvation segment as well as the rest segment, and starvation is the lethal edge of this game.
+  Any lever that shrinks dead-air exposure buys survival.
+- **Scrutiny is another wall above a limit.** The floor itself becomes unsurvivable: at
+  `DEAD_AIR_SCRUTINY` above about 1.10 the pilot cannot sit anywhere legal near dawn. The cliff is
+  inherent to a two-sided band with a hard feasibility region; the answer is to sit at the top of
+  the plateau, not to keep pushing.
+- **Heat must need an audience.** `watched` was first applied flat, and a station that had twice
+  gone dark was then killed for being too popular while its viewers sat at 0.06. Heat is attention;
+  it now scales with `viewers / band.high`.
+
+### The instruments have to agree with each other
+
+The test suite had its own autopilot and the sweep had another. When the sweep said the
+550 ms operator survived 98% of nights, the test watched the same game lose four seeds in six. The
+disagreement was the instrument: the test's operator never managed power and never read the
+schedule. There is now one pilot, `prototype/src/pilot.js`, flown by both. Competence is
+parameters (`reaction`, `noise`, `fumble`), not a second implementation.
+
+Related: the sweep used to retune constants by rewriting `station.js` with a regex. That produced
+two silent no-ops and one full set of results that were simply wrong — five configurations ran
+identical code and reported identical numbers. `station.js` now reads an optional environment
+variable for each tunable (`DEAD_AIR_SCRUTINY`, `DEAD_AIR_WATCH`, `DEAD_AIR_REST`,
+`DEAD_AIR_DAWN_LOW`) and falls back to the shipped value under `tune()`. The sweep never edits
+source again.
+
+### The shipped point, and the frontier
+
+48 nights per pilot, deterministic:
+
+| pilot | survival | loses to |
+| --- | --- | --- |
+| sharp, 200 ms | 100% | — |
+| human, 550 ms / 5% noise / 6% fumble | 98% | noticed 1 |
+| sloppy, 1000 ms / 11% noise / 30% fumble | 10% | on_air 36, noticed 7 |
+
+The frontier, so the next session does not have to rediscover it (`DEAD_AIR_SCRUTINY`):
+
+| scrutiny | sharp | human | sloppy |
+| --- | --- | --- | --- |
+| 1.05 (shipped) | 100% | 98% | 10% |
+| 1.06 | 98% | 98% | 13% |
+| 1.08 | 94% | 75% | 19% |
+| 1.10 | 92% | 69% | 4% |
+| 1.15 | 71% | 52% | 6% |
+
+### What is still not solved
+
+The ladder is ordered and the game is fair — a precise operator still survives every measured
+night — but the **dial no longer binds for the 550 ms operator**. Going from 98% to a tense 70–80%
+costs the sharp pilot its perfect record (1.08: sharp 94%). That trade is not worth taking, because
+the sharp pilot's losses are its own heuristic aim, not the rules: the honest fix is a pilot that
+models power, not a harsher night. The next real lever for a human hand is **intrusion cadence**:
+missed intrusions are already the largest single cause of sloppy deaths (`on_air 36`), and they are
+also what a lag-limited player can genuinely fail under pressure.

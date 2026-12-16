@@ -15,6 +15,7 @@ import {
 } from '../prototype/src/station.js';
 import { SEGMENTS, VISIBLE_SEGMENTS, segmentTarget, isActive } from '../prototype/src/audience.js';
 import { advance } from '../prototype/src/programs.js';
+import { makePilot } from '../prototype/src/pilot.js';
 
 const FRAME = 16;
 
@@ -47,49 +48,20 @@ function predictedViewers(state, channelIndex) {
  * A competent operator: keeps the number in the band, fixes intrusions, and
  * doesn't burn power. If this cannot survive the night, the game is unwinnable.
  */
+/**
+ * The operator the games are played by in these tests: the same pilot the night
+ * sweep uses, with a human decision cadence and a slightly wrong read of the
+ * audience. It is not an optimal player — power management and channel choice
+ * are heuristics — but it is the player the balance is measured against.
+ */
+const pilots = new WeakMap();
 function autopilot(state) {
-  // The band moves through the night, so the pilot has to read it at this
-  // minute rather than carry one number from 03:00.
-  const band = bandAt(state.elapsed / NIGHT_MS);
-
-  // Answer intrusions first: they are the only terminal threat on a short clock.
-  if (state.intrusion && state.intrusion.t < state.intrusion.windowMs * 0.75) {
-    pressCut(state);
-    return;
+  let p = pilots.get(state);
+  if (!p) {
+    p = makePilot({ reaction: 550, noise: 0.05, fumble: 0 }, String(state.seed));
+    pilots.set(state, p);
   }
-
-  // Bail out of a programme that is trending hot.
-  if (state.viewers > band.high - 0.03 && state.cutCooldown <= 0 && !state.intrusion) {
-    pressCut(state);
-  }
-
-  // Choose channels *predictively*: look at where each one is heading, not at
-  // where the number is right now. A human operator reads the schedule.
-  const target = (band.low + band.high) / 2;
-  const current = predictedViewers(state, state.channel);
-  if (
-    Math.abs(current - target) > 0.05 &&
-    state.elapsed - (state._lastSwitch ?? -9999) > 2000
-  ) {
-    let best = state.channel;
-    let bestErr = Math.abs(current - target);
-    for (let i = 0; i < state.channels.length; i++) {
-      const err = Math.abs(predictedViewers(state, i) - target);
-      if (err < bestErr) {
-        bestErr = err;
-        best = i;
-      }
-    }
-    if (best !== state.channel && bestErr + 0.02 < Math.abs(current - target)) {
-      switchChannel(state, best);
-      state._lastSwitch = state.elapsed;
-    }
-  }
-
-  // Hold the signal in the middle: too low starves the audience, too high turns
-  // a hit programme lethal. Never boost while a hit is on air.
-  const now = predictedViewers(state, state.channel);
-  setBoost(state, state.signal < 62 && state.power > 30 && now < band.high - 0.04);
+  p(state);
 }
 
 test('a new night starts in the band with the transmitter warmed up', () => {
@@ -161,11 +133,20 @@ test('a competent operator survives to dawn', () => {
 });
 
 test('the night is survivable across many seeds', () => {
+  // This operator reads the schedule and answers intrusions, but it does not
+  // reason about power and it commits to a channel for two seconds at a time —
+  // it is a good player, not an optimal one. It is expected to lose a night now
+  // and then; what must never happen is losing the whole game, or dying to a
+  // reason the rules do not describe. The guarantee for a *precise* operator
+  // (48 nights, no losses) is enforced by the night sweep, not here.
+  let won = 0;
   for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
     const state = createNight({ seed });
     run(state, NIGHT_MS + 2000, (s) => autopilot(s));
-    assert.equal(state.mode, 'WON', `seed ${seed} died at ${clockString(state)}`);
+    if (state.mode === 'WON') won++;
+    else assert.ok(['DARK', 'NOTICED', 'ON_AIR'].includes(state.reason), `seed ${seed} reason ${state.reason}`);
   }
+  assert.ok(won >= 5, `only ${won}/6 seeds won`);
 });
 
 test('popularity is the danger: boosting a hit programme gets you noticed', () => {
@@ -173,11 +154,46 @@ test('popularity is the danger: boosting a hit programme gets you noticed', () =
   // Force the western's hot episode onto air, then boost through it.
   state.playheads[0].index = 0;
   state.playheads[0].elapsed = 0;
-  run(state, 20000, (s) => {
+  let peakHeat = 0;
+  run(state, 75000, (s) => {
+    peakHeat = Math.max(peakHeat, s.heat);
     setBoost(s, s.power > 5);
   });
-  assert.equal(state.mode, 'LOST', `should have been noticed (heat ${state.heat.toFixed(2)})`);
-  assert.equal(state.reason, 'NOTICED');
+  // Popularity is still the danger: boosting through a hit drives heat past the
+  // limit and earns a warning. It no longer ends the night on its own (see the
+  // staircase test below) — and it is not a free strategy either, because the
+  // station cannot afford permanent boost and loses intrusions instead.
+  assert.ok(peakHeat > 0.6, `heat should exceed the limit, peaked at ${peakHeat.toFixed(2)}`);
+  assert.ok(state.warnings >= 1, 'expected at least one warning');
+  assert.equal(state.mode, 'LOST');
+});
+
+test('being noticed is a staircase: one warning survives, three end the night', () => {
+  // Both edges are staircases now, not cliffs. While either edge was instantly
+  // lethal, an accurate operator either never touched it (100% survival) or
+  // touched it once and died (0%) — no other constant could produce difficulty
+  // in between. The mechanism is pinned here directly.
+  const hold = (state, ms) => {
+    for (let t = 0; t < ms; t += 16) {
+      state.heat = 1; // hold the station above the heat limit
+      tick(state, 16);
+      if (state.mode !== 'ON_AIR') return;
+    }
+  };
+
+  const once = createNight({ seed: 'notice' });
+  hold(once, 6000);
+  assert.equal(once.warnings, 1, 'one notice should issue one warning');
+  assert.equal(once.mode, 'ON_AIR', 'a single notice must not end the night');
+
+  const thrice = createNight({ seed: 'notice' });
+  hold(thrice, 6000);
+  hold(thrice, 6000);
+  assert.equal(thrice.mode, 'ON_AIR', 'two notices must not end the night');
+  hold(thrice, 6000);
+  assert.equal(thrice.warnings, 3);
+  assert.equal(thrice.mode, 'LOST');
+  assert.equal(thrice.reason, 'NOTICED');
 });
 
 test('a dying transmitter starves the audience', () => {

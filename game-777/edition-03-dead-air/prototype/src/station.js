@@ -17,6 +17,25 @@ import {
   otherAdoption,
 } from './audience.js';
 
+/*
+ * Tuning hook.
+ *
+ * The headless sweep needs to try a constant without editing this file, and the
+ * browser must work with no build step. Both are satisfied by reading an
+ * environment variable when one exists and falling back to the shipped value.
+ * The shipped value is the one documented in SYSTEMS.md; the override exists for
+ * balance passes only. Rewriting this file with a regex during a sweep produced
+ * two silent no-ops and one set of results that were simply wrong, so the sweep
+ * no longer touches source at all.
+ */
+function tune(name, shipped) {
+  if (typeof process === 'undefined' || !process.env) return shipped;
+  const raw = process.env[name];
+  if (raw === undefined) return shipped;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : shipped;
+}
+
 export const NIGHT_MS = 150000; // 03:00 -> dawn, about two and a half minutes
 export const BAND = { low: 0.13, high: 0.44 };
 
@@ -34,7 +53,7 @@ export const BAND = { low: 0.13, high: 0.44 };
  * A fixed band has a placid centre; a moving one does not, so the same dial
  * needs a different answer at 03:10 and at 05:50.
  */
-export const DAWN_BAND = { low: 0.2, high: 0.44 };
+export const DAWN_BAND = { low: tune('DEAD_AIR_DAWN_LOW', 0.20), high: 0.44 };
 
 /** The safe window at a given point in the night, 0 (03:00) to 1 (06:00). */
 export function bandAt(progress) {
@@ -66,7 +85,45 @@ const DARK_GRACE_MS = 9000;
 const HEAT_LIMIT = 0.6; // how visible you are before it counts as being seen
 const HOT_GRACE_MS = 5000;
 const FAILURE_LIMIT = 3;
+/**
+ * Being noticed, or going dark, no longer ends the night on the first offence.
+ * The network issues a warning, takes something from you, and lets you continue.
+ * Three warnings and the station is gone.
+ *
+ * This is a balance fix and a feel fix at once. While either edge was instantly
+ * lethal, the night was a cliff: an accurate operator either never touched the
+ * edge (100% survival) or touched it once and died (0%), and no setting of any
+ * other constant could produce a difficulty in between. Warnings turn both edges
+ * into a staircase, which is the only shape that can be tuned to "tense".
+ */
+const WARNING_LIMIT = 3;
 const ADOPT_RATE = 0.55; // per second toward the target
+/**
+ * How much merely sitting near the ceiling heats you up by dawn. At 0.7 a
+ * station parked exactly on the ceiling late in the night crosses the heat limit
+ * and is noticed; the practical working ceiling drops to roughly 85% of the band
+ * top, which narrows the safe window against the rising floor.
+ */
+const SCRUTINY_DAWN = tune('DEAD_AIR_SCRUTINY', 1.05);
+/**
+ * The schedule tightens toward dawn. At 03:00 there is all night to sit on a
+ * quiet programme; by 05:30 the same schedule runs 30% faster, so the safe
+ * programme gives roughly twenty seconds of rest instead of thirty and the hit
+ * programme comes round again before you have finished recovering from it.
+ *
+ * This is the lever for tension. Moving the band makes the night *harder to
+ * read*; compressing the schedule makes it *harder to rest*, which is what a
+ * competent operator was never short of.
+ */
+/**
+ * The rest programme tightens toward dawn: 30 s at 03:00, about 17 s by 06:00.
+ * This is the lever for tension, because it takes away the operator's *rest*
+ * without touching the starvation segment (which is the lethal edge — see DARK)
+ * and without touching the hit programme (which is the ceiling).
+ */
+const REST_TIGHTEN = tune('DEAD_AIR_REST', 0.45);
+/** Permanent heat added by each warning: they keep looking at you. */
+const WATCH_AFTER_WARNING = tune('DEAD_AIR_WATCH', 0.25);
 
 export function createNight({ seed = '777', channels = CHANNELS } = {}) {
   const adoption = {};
@@ -93,6 +150,7 @@ export function createNight({ seed = '777', channels = CHANNELS } = {}) {
     intrusion: null,
     nextIntrusion: 14000,
     failures: 0,
+    warnings: 0,
     darkFor: 0,
     hotFor: 0,
     cutCooldown: 0,
@@ -127,6 +185,14 @@ export function currentOf(state, channelIndex = state.channel) {
   const ch = state.channels[channelIndex];
   const head = state.playheads[channelIndex];
   return ch.programs[head.index % ch.programs.length];
+}
+
+/**
+ * How long the rest programme lasts at this minute: 1 at 03:00, less by dawn.
+ * Only `rest` programmes are affected (see advance() in programs.js).
+ */
+export function nightTempo(state) {
+  return 1 - REST_TIGHTEN * nightProgress(state);
 }
 
 export function nightProgress(state) {
@@ -252,7 +318,7 @@ export function tick(state, dt) {
 
   // Playheads advance on every channel, not just the visible one.
   state.playheads = state.playheads.map((head, i) =>
-    advance(i, head.index, head.elapsed, dt, state.channels)
+    advance(i, head.index, head.elapsed, dt, state.channels, nightTempo(state))
   );
 
   // Power and signal.
@@ -290,7 +356,36 @@ export function tick(state, dt) {
   // Heat: popularity is the danger, and so is the noise the other one eats.
   const band = bandAt(nightProgress(state));
   const over = Math.max(0, state.viewers - band.high) / (1 - band.high);
-  const targetHeat = Math.min(1, over * 1.3 + otherAdoption(state.adoption) * 0.9);
+
+  /*
+   * Scrutiny: as dawn approaches, the top of the dial is itself suspicious. The
+   * network is not waiting for you to exceed the ceiling; it is watching how
+   * close you are living to it. Sitting at the ceiling late in the night
+   * generates heat even though you have not technically gone over.
+   *
+   * This is what makes the endgame a squeeze rather than a climb. The floor is
+   * rising, so you must stay popular; scrutiny is rising, so you cannot stay at
+   * the top. The window between those two pressures narrows to a sliver, and the
+   * player has to hold it with signal and timing rather than by parking.
+   */
+  const scrutiny = SCRUTINY_DAWN * nightProgress(state) * Math.min(1, state.viewers / band.high);
+
+  /*
+   * Warnings compound. Every time they notice you, the network looks closer, and
+   * the dial becomes less forgiving for the rest of the night. This is what makes
+   * a warning a real cost rather than a slap: two warnings and the usable part of
+   * the band is narrow enough that the endgame has to be played, not parked.
+   */
+  // Being watched is only dangerous in proportion to having an audience. Without
+  // this term, a station that twice went dark was later killed for being too
+  // popular while its viewers sat at 0.06 — heat with nobody to be heated about.
+  const watched =
+    (state.warnings ?? 0) * WATCH_AFTER_WARNING * Math.min(1, state.viewers / band.high);
+
+  const targetHeat = Math.min(
+    1,
+    over * 1.3 + otherAdoption(state.adoption) * 0.9 + scrutiny + watched
+  );
   state.heat += (targetHeat - state.heat) * Math.min(1, 0.9 * s);
 
   // Starvation, and its mirror: being too visible. The band is a band in both
@@ -302,16 +397,35 @@ export function tick(state, dt) {
   else state.hotFor = 0;
 
   if (state.hotFor >= HOT_GRACE_MS) {
-    state.mode = 'LOST';
-    state.reason = 'NOTICED';
-    say(state, 'TOO MANY PEOPLE ARE WATCHING. SOMETHING ELSE IS NOW ONE OF THEM.');
-    emit(state, 'lose', 'noticed');
-    return state;
+    state.hotFor = 0;
+    state.warnings += 1;
+    // They saw. The penalty is a cut signal and a cooling-off period, not death.
+    state.signal = Math.max(0, state.signal - 25);
+    state.heat = 0.35;
+    if (state.warnings >= WARNING_LIMIT) {
+      state.mode = 'LOST';
+      state.reason = 'NOTICED';
+      say(state, 'TOO MANY PEOPLE ARE WATCHING. SOMETHING ELSE IS NOW ONE OF THEM.');
+      emit(state, 'lose', 'noticed');
+      return state;
+    }
+    say(state, 'A WARNING. THEY SAW THE TOP OF THE DIAL.');
+    emit(state, 'warning', 'noticed');
   }
 
   // Grace grows a little as the floor climbs, so a rising band does not turn a
   // twelve-second starve segment into an automatic death.
   if (state.darkFor >= DARK_GRACE_MS * (1 + 0.6 * nightProgress(state))) {
+    state.darkFor = 0;
+    state.warnings += 1;
+    // Dead air gets a warning too. The floor is the lethal edge of this game, so
+    // it is also the edge that most needs a staircase.
+    state.signal = Math.min(100, state.signal + 20);
+    if (state.warnings < WARNING_LIMIT) {
+      say(state, 'A WARNING. DEAD AIR. THE TRANSMITTER IS COLD.');
+      emit(state, 'warning', 'dark');
+      return state;
+    }
     state.mode = 'LOST';
     state.reason = 'DARK';
     say(state, 'NOBODY IS WATCHING. THE TRANSMITTER GOES COLD.');

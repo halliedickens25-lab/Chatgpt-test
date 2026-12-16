@@ -17,31 +17,32 @@
     {
       "pilot": "human",
       "nights": 48,
-      "wins": 46,
-      "winRate": 0.958,
+      "wins": 47,
+      "winRate": 0.979,
       "expected": 0.7,
       "reasons": {
-        "DARK": 2
+        "NOTICED": 1
       },
       "earliestLoss": {
-        "seed": "sweep-human-0032",
-        "atMs": 145360
+        "seed": "sweep-human-0033",
+        "atMs": 149728
       }
     },
     {
       "pilot": "sloppy",
       "nights": 48,
-      "wins": 18,
-      "winRate": 0.375,
+      "wins": 5,
+      "winRate": 0.104,
       "expected": 0.15,
       "reasons": {
-        "ON_AIR": 30
+        "ON_AIR": 36,
+        "NOTICED": 7
       },
       "earliestLoss": {
-        "seed": "sweep-sloppy-0010",
-        "atMs": 44368
+        "seed": "sweep-sloppy-0037",
+        "atMs": 46928
       }
     }
   ],
-  "when": "baseline 2026-12-16 (moving band)"
+  "when": "baseline 2026-12-16 (warnings staircase)"
 }
