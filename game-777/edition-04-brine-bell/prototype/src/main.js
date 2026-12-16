@@ -1,7 +1,8 @@
 /**
- * Browser harness for BRINE BELL (Session 4 — 5-node spine, mobile portrait).
+ * Browser harness for BRINE BELL (Session 5 — 5-node spine, Depth 05 ending,
+ * optional mute-default Web Audio, mobile portrait).
  * Touch-first (swipe, tap relative to miner, thumb D-pad), keyboard secondary.
- * Persists chalk marks, death cairn, unbanked/banked Salt, Salt-Teeth, and
+ * Persists chalk marks, death cairn, banked Salt, Salt-Teeth, completions, and
  * discovered edge decisions locally in localStorage.
  * Zero network calls, zero audio required, zero dependencies.
  */
@@ -9,6 +10,14 @@ import { createGame, stepPlayer, previewDredgerIntent } from './game.js';
 import { renderGame, TILE_PX } from './art.js';
 import { ROOM_SIZE } from './room.js';
 import { NODE_CATALOG } from './nodes.js';
+import {
+  ENDING_SEED,
+  BELL_BONUS_SALT,
+  isEndingSeed,
+  formatDepthLabel,
+  selectEpitaph,
+} from './ending.js';
+import { toggleSound, playStep } from './audio.js';
 
 const STORAGE_KEY = 'brine-bell-ed04-memory-v1';
 
@@ -25,6 +34,11 @@ const nodesBtn = document.getElementById('btn-nodes');
 const nodesModal = document.getElementById('nodes-modal');
 const nodesList = document.getElementById('nodes-list');
 const nodesCloseBtn = document.getElementById('nodes-close');
+const victoryModal = document.getElementById('victory-modal');
+const victoryLedger = document.getElementById('victory-ledger');
+const victoryEpitaph = document.getElementById('victory-epitaph');
+const victoryNewBtn = document.getElementById('victory-new');
+const victoryDelveBtn = document.getElementById('victory-delve');
 const statusLine = document.getElementById('status-line');
 const overlay = document.getElementById('end-overlay');
 const overlayTitle = document.getElementById('end-title');
@@ -33,6 +47,7 @@ const primaryBtn = document.getElementById('end-primary');
 const retryBtn = document.getElementById('end-retry');
 const resetTopBtn = document.getElementById('btn-reset');
 const nextTopBtn = document.getElementById('btn-next');
+const sfxTopBtn = document.getElementById('btn-sfx');
 
 canvas.width = ROOM_SIZE * TILE_PX;
 canvas.height = ROOM_SIZE * TILE_PX;
@@ -41,17 +56,18 @@ function readStore() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { rooms: {}, teethTotal: 0, saltBanked: 0, nodesSeen: [] };
+      return { rooms: {}, teethTotal: 0, saltBanked: 0, completions: 0, nodesSeen: [] };
     }
     const parsed = JSON.parse(raw);
     return {
       rooms: parsed.rooms && typeof parsed.rooms === 'object' ? parsed.rooms : {},
       teethTotal: Number(parsed.teethTotal) || 0,
       saltBanked: Number(parsed.saltBanked) || 0,
+      completions: Number(parsed.completions) || 0,
       nodesSeen: Array.isArray(parsed.nodesSeen) ? parsed.nodesSeen : [],
     };
   } catch {
-    return { rooms: {}, teethTotal: 0, saltBanked: 0, nodesSeen: [] };
+    return { rooms: {}, teethTotal: 0, saltBanked: 0, completions: 0, nodesSeen: [] };
   }
 }
 
@@ -65,17 +81,23 @@ function writeStore(store) {
 
 let store = readStore();
 let seed = 0;
+let endless = false;
 let saltCarried = 0; // unbanked push-your-luck Salt carried across chained clears
-let state = createGame(seed, store.rooms[String(seed)] || null, { saltCarried });
+let runStats = { steps: 0, splashes: 0, deaths: 0 };
+let state = createGame(seed, store.rooms[String(seed)] || null, { saltCarried, ending: false });
 let tick = 0;
 let rippleAge = 99;
 let pointerStart = null;
 let savedEndState = false;
 
+function memoryKey(s, isEnd) {
+  return isEnd ? 'bell-well' : String(s);
+}
+
 function recordRunMemory() {
   if (savedEndState) return;
   savedEndState = true;
-  const key = String(seed);
+  const key = memoryKey(seed, Boolean(state.room.isEnding));
   const prev = store.rooms[key] || { chalk: [], deathAt: null };
   const chalkSet = new Set([...(prev.chalk || []), ...state.visited]);
   store.rooms[key] = {
@@ -83,14 +105,23 @@ function recordRunMemory() {
     deathAt: state.status === 'caught' ? { x: state.player.x, y: state.player.y } : null,
   };
   store.teethTotal += state.teeth;
+  runStats.steps += state.steps;
+  runStats.splashes += state.splashes;
   for (const nid of state.nodesTriggered) {
     if (!store.nodesSeen.includes(nid)) {
       store.nodesSeen.push(nid);
     }
   }
   if (state.status === 'cleared') {
-    saltCarried = state.saltCarried + 1;
+    if (state.room.isEnding) {
+      store.saltBanked += state.saltCarried + BELL_BONUS_SALT;
+      store.completions += 1;
+      saltCarried = 0;
+    } else {
+      saltCarried = state.saltCarried + 1;
+    }
   } else if (state.status === 'caught') {
+    runStats.deaths += 1;
     saltCarried = 0;
   }
   writeStore(store);
@@ -124,12 +155,46 @@ function openNodesModal() {
   nodesModal.hidden = false;
 }
 
+function showVictoryLedger() {
+  const seen = new Set([...(store.nodesSeen || []), ...(state.nodesTriggered || [])]);
+  const pips = NODE_CATALOG.map((n) => (seen.has(n.id) ? '◆' : '◇')).join('');
+  const rows = [
+    ['DEPTH', `${ENDING_SEED + 1}/${ENDING_SEED + 1}`],
+    ['STEPS', String(runStats.steps)],
+    ['SPLASHES', String(runStats.splashes)],
+    ['DEATHS', String(runStats.deaths)],
+    ['BANKED SALT', `${store.saltBanked} (+${BELL_BONUS_SALT} BELL)`],
+    ['TEETH', String(store.teethTotal)],
+    ['EDGES', `${seen.size}/${NODE_CATALOG.length} ${pips}`],
+    ['BELLS RUNG', String(store.completions)],
+  ];
+  victoryLedger.innerHTML = '';
+  for (const [label, value] of rows) {
+    const row = document.createElement('div');
+    row.className = 'ledger-row';
+    const k = document.createElement('span');
+    const v = document.createElement('strong');
+    k.textContent = label;
+    v.textContent = value;
+    row.appendChild(k);
+    row.appendChild(v);
+    victoryLedger.appendChild(row);
+  }
+  victoryEpitaph.textContent = selectEpitaph({
+    splashes: runStats.splashes,
+    edgesSeen: seen.size,
+    deaths: runStats.deaths,
+  });
+  victoryModal.hidden = false;
+  overlay.hidden = true;
+}
+
 function syncHud() {
-  roomBadge.textContent = seed === 0 ? '00' : String(seed).padStart(2, '0');
+  roomBadge.textContent = formatDepthLabel(seed, endless);
   stepBadge.textContent = String(state.steps);
   bootsBadge.textContent = state.wetTurns > 0 ? `WET ${state.wetTurns}` : 'DRY';
   bootsBadge.classList.toggle('is-wet', state.wetTurns > 0);
-  pinBadge.textContent = state.pinPulled ? 'OPEN' : 'LOCK';
+  pinBadge.textContent = state.pinPulled ? 'OPEN' : state.room.isEnding ? 'BELL' : 'LOCK';
   pinBadge.classList.toggle('is-open', state.pinPulled);
   saltBadge.textContent = `${state.status === 'cleared' ? saltCarried : state.saltCarried}/${store.saltBanked}`;
   teethBadge.textContent = String(store.teethTotal + state.teeth);
@@ -143,20 +208,27 @@ function syncHud() {
           : '0/2';
   renderNodesBadge();
 
-  statusLine.classList.toggle('is-node', Boolean(state.lastEvent.nodeId));
+  statusLine.classList.toggle('is-node', Boolean(state.lastEvent.nodeId) || Boolean(state.room.isEnding && state.pinPulled));
 
   if (state.status === 'cleared') {
     recordRunMemory();
     saltBadge.textContent = `${saltCarried}/${store.saltBanked}`;
-    const nodeNote = state.nodesTriggered.length > 0 ? ` · ${state.nodesTriggered.length} EDGE` : '';
-    statusLine.textContent = 'SLUICE CLEARED';
-    overlayTitle.textContent = 'CLEARED';
-    overlayMeta.textContent = `${state.steps} steps · ${saltCarried} unbanked Salt${nodeNote}`;
-    primaryBtn.textContent = 'DESCEND (+1 SALT)';
-    retryBtn.textContent = 'BANK SALT';
-    overlay.hidden = false;
+    if (state.room.isEnding) {
+      statusLine.textContent = 'THE BELL RANG';
+      showVictoryLedger();
+    } else {
+      victoryModal.hidden = true;
+      const nodeNote = state.nodesTriggered.length > 0 ? ` · ${state.nodesTriggered.length} EDGE` : '';
+      statusLine.textContent = 'SLUICE CLEARED';
+      overlayTitle.textContent = 'CLEARED';
+      overlayMeta.textContent = `${state.steps} steps · ${saltCarried} unbanked Salt${nodeNote}`;
+      primaryBtn.textContent = !endless && seed + 1 === ENDING_SEED ? 'ENTER BELL-WELL' : 'DESCEND (+1 SALT)';
+      retryBtn.textContent = 'BANK SALT';
+      overlay.hidden = false;
+    }
   } else if (state.status === 'caught') {
     recordRunMemory();
+    victoryModal.hidden = true;
     saltBadge.textContent = `0/${store.saltBanked}`;
     statusLine.textContent = 'DREDGER CAUGHT YOU';
     overlayTitle.textContent = 'CAUGHT';
@@ -166,8 +238,11 @@ function syncHud() {
     overlay.hidden = false;
   } else {
     overlay.hidden = true;
+    victoryModal.hidden = true;
     if (state.lastEvent.nodeId && state.lastEvent.message) {
       statusLine.textContent = state.lastEvent.message;
+    } else if (state.room.isEnding && state.lastEvent.pulledPin) {
+      statusLine.textContent = 'BELL RUNG — EXIT NORTH';
     } else if (state.lastEvent.splashed) {
       statusLine.textContent = 'SPLASH! LUNGE x2 · BOOTS WET';
     } else if (state.lastEvent.silentStep) {
@@ -179,36 +254,70 @@ function syncHud() {
     } else if (state.lastEvent.snagged) {
       statusLine.textContent = 'SNAGGED ON PILLAR';
     } else if (state.steps === 0) {
-      statusLine.textContent = '2 DRY = 1 · BRINE = 2 + WET';
+      statusLine.textContent = state.room.isEnding
+        ? 'DEPTH 05 — RING THE BELL'
+        : '2 DRY = 1 · BRINE = 2 + WET';
     } else if (state.echo === 1) {
       statusLine.textContent = 'HEARING YOU — NEXT STEP';
     } else {
-      statusLine.textContent = state.pinPulled ? 'EXIT NORTH' : 'TAKE PIN';
+      statusLine.textContent = state.pinPulled ? 'EXIT NORTH' : state.room.isEnding ? 'RING BELL' : 'TAKE PIN';
     }
   }
 }
 
 function handleMove(dir) {
-  if (state.status !== 'playing') return;
+  if (state.status !== 'playing' || !nodesModal.hidden || !victoryModal.hidden) return;
   const result = stepPlayer(state, dir);
   if (!result.accepted) return;
   state = result.state;
   if (state.lastEvent.rippleAt) {
     rippleAge = 0;
   }
+  const bellNow = Boolean(
+    state.room.isEnding && (state.lastEvent.pulledPin || state.status === 'cleared')
+  );
+  playStep({
+    splashed: state.lastEvent.splashed,
+    wetStep: state.lastEvent.wetStep,
+    silentStep: state.lastEvent.silentStep,
+    pulledPin: state.lastEvent.pulledPin,
+    node: Boolean(state.lastEvent.nodeId),
+    caught: state.status === 'caught',
+    bell: bellNow,
+  });
   syncHud();
 }
 
-function loadRoom(nextSeed) {
+function loadRoom(nextSeed, opts = {}) {
   seed = nextSeed;
+  if (typeof opts.endless === 'boolean') {
+    endless = opts.endless;
+  }
+  if (opts.resetRunStats) {
+    runStats = { steps: 0, splashes: 0, deaths: 0 };
+  }
   savedEndState = false;
-  state = createGame(seed, store.rooms[String(seed)] || null, { saltCarried });
+  const useEnding = !endless && isEndingSeed(seed);
+  state = createGame(seed, store.rooms[memoryKey(seed, useEnding)] || null, {
+    saltCarried,
+    ending: useEnding,
+  });
   rippleAge = 99;
   syncHud();
 }
 
 window.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
+  if (!nodesModal.hidden && key === 'escape') {
+    nodesModal.hidden = true;
+    return;
+  }
+  if (!victoryModal.hidden && (key === 'enter' || key === ' ')) {
+    e.preventDefault();
+    saltCarried = 0;
+    loadRoom(0, { endless: false, resetRunStats: true });
+    return;
+  }
   if (state.status !== 'playing' && (key === 'enter' || key === ' ')) {
     e.preventDefault();
     loadRoom(state.status === 'cleared' ? seed + 1 : seed);
@@ -285,14 +394,30 @@ retryBtn.addEventListener('click', () => {
     store.saltBanked += saltCarried;
     saltCarried = 0;
     writeStore(store);
-    loadRoom(0);
+    loadRoom(0, { endless: false, resetRunStats: true });
   } else {
-    loadRoom(0);
+    loadRoom(0, { endless: false, resetRunStats: true });
   }
+});
+
+victoryNewBtn.addEventListener('click', () => {
+  saltCarried = 0;
+  loadRoom(0, { endless: false, resetRunStats: true });
+});
+
+victoryDelveBtn.addEventListener('click', () => {
+  saltCarried = 0;
+  loadRoom(ENDING_SEED + 1, { endless: true });
 });
 
 resetTopBtn.addEventListener('click', () => loadRoom(seed));
 nextTopBtn.addEventListener('click', () => loadRoom(seed + 1));
+sfxTopBtn.addEventListener('click', () => {
+  const on = toggleSound();
+  sfxTopBtn.setAttribute('aria-pressed', String(on));
+  sfxTopBtn.classList.toggle('is-on', on);
+  sfxTopBtn.textContent = on ? '♫' : '×';
+});
 nodesBtn.addEventListener('click', openNodesModal);
 nodesCloseBtn.addEventListener('click', () => {
   nodesModal.hidden = true;

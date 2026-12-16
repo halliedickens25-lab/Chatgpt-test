@@ -13,7 +13,7 @@
 | T-05 | Silent 10-min mobile portrait playtest log (felt vs said) using `PLAYTEST.md` | human + lead | `PLAYTEST.md`, `CHAT-LOG.md`, `PROGRESS.md` | Written notes on confusion, tension, and edge-node reactions (3+ testers ideal) | queued (sheet ready) |
 | T-06 | Add retry-mode sweep pass so *Twice-Rung* hit rate is tracked automatically | lead | `scripts/sweep.js`, `tests/sweep.test.js` | Sweep reports fresh + retry *Twice-Rung* triggers deterministically | done (2026-12-16) |
 | T-07 | Add chained descent (`saltCarried`/`saltBanked`) + Node #5 (*The Toll of the Dry Boot*) + adversarial audit | lead | `prototype/src/{nodes,game,art,main}.js`, `prototype/index.html`, `tests/nodes.test.js`, `tests/game.test.js`, `tests/economy.test.js` | 5/5 named nodes tested exhaustively; 250-run salt conservation audit passes; sweep `HOLDS` | done (2026-12-16) |
-| T-08 | Add reachable first ending (Depth 05 — The Bell-Well) + completion screen | unassigned | `prototype/src/{room,game,main}.js`, `tests/` | Player can reach a true ending from chamber 00 without help | queued (after T-05 ideal) |
+| T-08 | Add reachable first ending (Depth 05 — The Bell-Well) + completion screen | lead | `prototype/src/{room,game,art,ending,audio,main}.js`, `prototype/index.html`, `package.json`, `scripts/sweep.js`, `tests/{ending,sweep}.test.js` | Player can reach a true ending from chamber 00 without help; sweep verifies solvability | done (2026-12-16) |
 
 ## 2. Rules of engagement
 

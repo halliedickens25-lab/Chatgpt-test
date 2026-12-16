@@ -1,6 +1,6 @@
 {
   "generatedBy": "game-777/edition-04-brine-bell/scripts/sweep.js",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "chambers": 100,
   "verdict": "HOLDS",
   "problems": [],
@@ -78,6 +78,12 @@
     "wins": 73,
     "winRate": 0.73,
     "tollDryBootHits": 66
+  },
+  "endingCheck": {
+    "id": "the-bell-well",
+    "solvable": true,
+    "steps": 15,
+    "splashes": 3
   },
   "when": "local"
 }

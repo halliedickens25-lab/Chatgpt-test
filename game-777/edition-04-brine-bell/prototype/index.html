@@ -84,6 +84,41 @@
         border-color: var(--foam);
       }
 
+      .chip-btn.is-on {
+        color: var(--brass);
+        border-color: var(--brass);
+      }
+
+      .ledger {
+        width: 100%;
+        background: #142633;
+        border: 2px solid var(--brass);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .ledger-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: #93aebf;
+      }
+
+      .ledger-row strong {
+        color: var(--foam);
+      }
+
+      .epitaph {
+        font-size: 10px;
+        color: var(--salt);
+        font-style: italic;
+        line-height: 1.4;
+        max-width: 240px;
+      }
+
       .hud {
         width: 100%;
         display: grid;
@@ -315,6 +350,7 @@
       <header>
         <div class="title">BRINE BELL</div>
         <div class="top-actions">
+          <button id="btn-sfx" class="chip-btn" type="button" aria-label="Toggle sound" aria-pressed="false" title="Sound off by default">×</button>
           <button id="btn-reset" class="chip-btn" type="button">RETRY</button>
           <button id="btn-next" class="chip-btn" type="button">NEXT</button>
         </div>
@@ -359,6 +395,15 @@
           <div class="overlay-title" style="font-size:16px">EDGE DECISIONS</div>
           <ul id="nodes-list" class="nodes-list"></ul>
           <button id="nodes-close" class="action-btn secondary" type="button">CLOSE</button>
+        </div>
+        <div id="victory-modal" class="overlay" hidden>
+          <div class="overlay-title" style="font-size:18px">THE BELL RANG</div>
+          <div id="victory-ledger" class="ledger"></div>
+          <div id="victory-epitaph" class="epitaph"></div>
+          <div class="overlay-btns">
+            <button id="victory-new" class="action-btn" type="button">NEW RUN</button>
+            <button id="victory-delve" class="action-btn secondary" type="button">DELVE ON</button>
+          </div>
         </div>
       </section>
 

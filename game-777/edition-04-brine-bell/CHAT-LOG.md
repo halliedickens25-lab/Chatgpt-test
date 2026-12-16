@@ -54,3 +54,13 @@
   - `tests/economy.test.js`: 250-run adversarial fuzz verifying Salt conservation and zero duplicate triggers.
   - `STORE-DRAFT.md` (honest monetization store draft).
   - `25/25` tests passing; sweep verdict `HOLDS`.
+
+## 2026-12-16 — Session 5 (`T-08`: Depth 05 ending + Clerk's Ledger + mute-default foley)
+
+- **Delivered:**
+  - `buildEndingRoom()` (`THE BELL-WELL`, symmetrical brass bell arena) kept separate from `buildRoom(4)` so procedural sweeps `0..99` remain comparable.
+  - `prototype/src/ending.js`: `ENDING_SEED = 4`, `BELL_BONUS_SALT = 2`, `formatDepthLabel`, and static deterministic `selectEpitaph`.
+  - Clerk's Ledger victory receipt (`#victory-modal`) with auto-banked Salt, run stats (`steps`, `splashes`, `deaths`, `edges`, `bells rung`), `NEW RUN`, and endless `DELVE ON` (`seed >= 5`).
+  - Brass wall lighting shift once the Bell is rung (`prototype/src/art.js`) + `silentStep: false` shape consistency in `prototype/src/game.js`.
+  - Optional mute-default Web Audio foley (`prototype/src/audio.js`, header `×`/`♫` toggle).
+  - `scripts/sweep.js` v0.2.1 (`endingCheck`: `solvable: true`, `15` steps, `3` splashes) + `tests/ending.test.js`. **`28/28` tests pass**; verdict `HOLDS`.

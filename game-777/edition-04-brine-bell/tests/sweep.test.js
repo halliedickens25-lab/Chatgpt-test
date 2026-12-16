@@ -21,4 +21,5 @@ test('balance sweep is deterministic, separates sharp from sloppy, and exercises
   );
   assert.ok(a.retryCheck.twiceRungHits > 0, 'expected retry sweep to trigger Twice-Rung');
   assert.ok(a.carriedSaltCheck.tollDryBootHits > 0, 'expected carried-salt sweep to trigger Toll of the Dry Boot');
+  assert.equal(a.endingCheck.solvable, true, 'expected Depth 05 ending chamber to be solvable');
 });

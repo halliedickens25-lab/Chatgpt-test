@@ -20,7 +20,7 @@
  *   4. The Sluice Bargain
  *   5. The Toll of the Dry Boot
  */
-import { buildRoom, cloneRoom, tileAt, TILE } from './room.js';
+import { buildRoom, buildEndingRoom, cloneRoom, tileAt, TILE } from './room.js';
 import {
   evaluateHollowAnswer,
   evaluateTwiceRung,
@@ -54,7 +54,7 @@ function normalizeMemory(memory) {
 }
 
 export function createGame(seed = 0, memory = null, options = null) {
-  const room = buildRoom(seed);
+  const room = options && options.ending ? buildEndingRoom() : buildRoom(seed);
   const startKey = `${room.playerStart.x},${room.playerStart.y}`;
   const rawSalt = options && Number.isFinite(options.saltCarried) ? Math.floor(options.saltCarried) : 0;
   const saltCarried = Math.max(0, rawSalt);
@@ -236,6 +236,7 @@ export function stepPlayer(currentState, dirName) {
       type: 'caught',
       splashed: false,
       wetStep: false,
+      silentStep: false,
       pulledPin: false,
       dredgerMoved: 0,
       rippleAt: { x: nx, y: ny },
@@ -263,6 +264,7 @@ export function stepPlayer(currentState, dirName) {
       type: 'cleared',
       splashed: false,
       wetStep: false,
+      silentStep: false,
       pulledPin,
       dredgerMoved: 0,
       rippleAt: null,
@@ -362,6 +364,7 @@ export function stepPlayer(currentState, dirName) {
       type: 'node',
       splashed: false,
       wetStep: false,
+      silentStep: false,
       pulledPin,
       dredgerMoved: hollow.dredgerNext.lastStride,
       rippleAt: { x: nx, y: ny },
@@ -421,6 +424,7 @@ export function stepPlayer(currentState, dirName) {
           type: 'cleared',
           splashed: true,
           wetStep: false,
+          silentStep: false,
           pulledPin,
           dredgerMoved: 0,
           rippleAt: { x: nx, y: ny },

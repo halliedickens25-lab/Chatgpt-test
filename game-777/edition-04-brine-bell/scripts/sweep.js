@@ -88,8 +88,8 @@ function stateKey(state) {
  * Exact BFS over finite chamber state to prove solvability and act as
  * the "sharp" ceiling pilot.
  */
-export function solveExact(seed, maxStates = 55000) {
-  const start = createGame(seed);
+export function solveExact(seed, maxStates = 55000, options = null) {
+  const start = createGame(seed, null, options);
   const seen = new Set([stateKey(start)]);
   const queue = [{ state: start, path: [] }];
   let head = 0;
@@ -301,9 +301,15 @@ export function runSweep(seedCount = 100) {
     problems.push(`cautious winRate ${results.cautious.winRate} < 0.55 (local play too punishing)`);
   }
 
+  // Ending chamber check: Depth 05 (The Bell-Well) must remain solvable by optimal play.
+  const endingRes = solveExact(4, 55000, { ending: true });
+  if (!endingRes.won) {
+    problems.push('ending chamber The Bell-Well is unsolvable');
+  }
+
   return {
     generatedBy: 'game-777/edition-04-brine-bell/scripts/sweep.js',
-    version: '0.2.0',
+    version: '0.2.1',
     totalChambers: seedCount,
     verdict: problems.length === 0 ? 'HOLDS' : 'BROKEN',
     problems,
@@ -320,6 +326,12 @@ export function runSweep(seedCount = 100) {
       wins: saltWins,
       winRate: Number((saltWins / seedCount).toFixed(4)),
       tollDryBootHits,
+    },
+    endingCheck: {
+      id: 'the-bell-well',
+      solvable: endingRes.won,
+      steps: endingRes.steps,
+      splashes: endingRes.splashes,
     },
   };
 }
@@ -341,6 +353,7 @@ if (isMain) {
     byPilot: report.byPilot,
     retryCheck: report.retryCheck,
     carriedSaltCheck: report.carriedSaltCheck,
+    endingCheck: report.endingCheck,
     when: process.env.GITHUB_RUN_ID ? `run ${process.env.GITHUB_RUN_ID}` : 'local',
   };
   fs.writeFileSync(path.join(reportsDir, 'sweep-summary.json'), JSON.stringify(summary, null, 2) + '\n');
