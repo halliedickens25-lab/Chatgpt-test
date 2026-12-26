@@ -1,0 +1,5 @@
+node_modules/
+reports/sweep.json
+reports/beacon-theatre.log
+*.log
+.DS_Store
