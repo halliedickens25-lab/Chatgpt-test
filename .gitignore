@@ -1,0 +1,5 @@
+# Working files that must never be committed
+.beacon.log
+.beacon-latest
+game-777/edition-03-dead-air/reports/night-sweep.json
+node_modules/

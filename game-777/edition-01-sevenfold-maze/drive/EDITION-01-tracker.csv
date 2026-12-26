@@ -1,0 +1,24 @@
+ID,Type,Task,Scope,Acceptance criteria,Status,Owner,Milestone,Label
+T1,Feature,Milestone M1 slice: maze to refraction to exit,prototype/**,Full loop completable and npm test green,Done,Arena session 2026-12-16,M1,gate
+T2,Feature,Seeded generation and determinism guard,prototype/src/rng.js + maze.js,Same seed gives identical layout; no orphan cells; loops exist,Done,Arena session 2026-12-16,M1,bug
+T3,Feature,Edge model and honest telegraph,prototype/src/edge-model.js,Telegraphed first move equals the move taken,Done,Arena session 2026-12-16,M1,design
+T4,Test,Integration tests including full playthrough,tests/game.test.js,Playthrough reaches WON; pulse cannot softlock,Done,Arena session 2026-12-16,M1,tech-debt
+T5,Docs,Design lore systems money platform roadmap research,docs/**,Each doc states its own open questions,Done,Arena session 2026-12-16,M1,design
+T6,Tech,CI runs tests on push and PR,.github/workflows/ci.yml,Workflow runs npm test on Node 20 and 22,Done,Arena session 2026-12-16,M1,tech-debt
+T7,Feature,Second refraction register (Lattice),prototype/src/** new module,Switch reversible; no softlock; tests both directions,Unclaimed,,M3,gate
+T8,Feature,Audio ambience step and telegraph cue,prototype/src/audio.js,Mute by default until gesture; assets under 40 kB,Unclaimed,,M2,content
+T9,Feature,Save and restore single run,prototype/src/game.js + main.js,Versioned schema; corrupt save degrades gracefully,Unclaimed,,M2,tech-debt
+T10,Tech,Godot 4 port spike of M1,new godot/ tree,M1 loop reachable on desktop; decision cost measured,Unclaimed,,M5,tech-debt
+T11,Feature,Accessibility pass,index.html + main.js,Keyboard only completable; contrast 4.5:1; reduced motion,Unclaimed,,M4,gate
+T12,Content,Lore implementation codex and contradictions,docs/02 + prototype,Every Echo has 2+ conflicting variants; nothing resolved,Unclaimed,,M4,do-not-automate
+T13,Research,Ten playtester round for the M1 gate,protocol in docs/07,8/10 finish under 6 min; 7/10 explain refraction,Unclaimed,,M1,gate
+T14,Research,Publish Steam page and start wishlists,marketing assets,1000 wishlists in 60 days,Unclaimed,,M5,gate
+T15,Policy,Reconcile 01ed concept doc with Refraction Rule,Drive + docs/01,Single canonical description exists,Done,Arena session 2026-12-16,M1,policy
+T16,Policy,Add LICENSE stating unreleased commercial work,repo root,File exists; no reuse granted,Done,Arena session 2026-12-16,M1,policy
+M0,Milestone,Concept,,,,Done,,M0,gate
+M1,Milestone,Playable slice,,,,Done,,M1,gate
+M2,Milestone,RPG foundation,,,,Not started,,M2,gate
+M3,Milestone,Refraction 2 and authored rooms,,,,Not started,,M3,gate
+M4,Milestone,Narrative and demo build,,,,Not started,,M4,gate
+M5,Milestone,Engine port and Steam page,,,,Not started,,M5,gate
+M6,Milestone,Ship,,,,Not started,,M6,gate
