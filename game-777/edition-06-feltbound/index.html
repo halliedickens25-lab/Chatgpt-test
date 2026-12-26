@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#211d35">
+    <title>FELTBOUND — Table One</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <div>
+          <p class="edition-tag">TABLE ONE · 00:13</p>
+          <h1>FELTBOUND</h1>
+        </div>
+        <div class="roll-count" aria-label="Rolls taken">
+          <span class="roll-label">ROLLS</span>
+          <span id="roll-count">00</span>
+        </div>
+      </header>
+
+      <p id="status" class="status" role="status" aria-live="polite">ROLL TO THE RACK. AVOID THE MARKER.</p>
+
+      <section class="table-frame" aria-label="Billiard-table maze">
+        <canvas id="table" width="144" height="208" aria-label="Maze table. Use the direction buttons to roll toward the mint rack, avoiding the coral marker."></canvas>
+      </section>
+
+      <section class="controls" aria-label="Roll controls">
+        <div class="dpad" role="group" aria-label="Choose a roll direction">
+          <span class="dpad-spacer" aria-hidden="true"></span>
+          <button class="direction north" type="button" data-direction="up" aria-label="Roll north">▲</button>
+          <span class="dpad-spacer" aria-hidden="true"></span>
+          <button class="direction west" type="button" data-direction="left" aria-label="Roll west">◀</button>
+          <span class="center-mark" aria-hidden="true">●</span>
+          <button class="direction east" type="button" data-direction="right" aria-label="Roll east">▶</button>
+          <span class="dpad-spacer" aria-hidden="true"></span>
+          <button class="direction south" type="button" data-direction="down" aria-label="Roll south">▼</button>
+          <span class="dpad-spacer" aria-hidden="true"></span>
+        </div>
+        <button id="retry" class="retry" type="button" hidden>RACK AGAIN</button>
+      </section>
+
+      <footer class="footer-line">
+        <span>ONE THUMB · NO SOUND</span>
+        <span>ARROWS / WASD</span>
+      </footer>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
