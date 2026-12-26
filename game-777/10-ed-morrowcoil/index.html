@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11191a">
+  <title>MORROWCOIL — First Room</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="edition">EDITION 10 · FIRST PASS</p>
+        <h1>MORROWCOIL</h1>
+      </div>
+      <span class="room-tag">ROOM 01</span>
+    </header>
+
+    <section class="game" aria-labelledby="room-heading">
+      <div class="room-heading">
+        <div>
+          <p class="eyebrow">THE ONLY WAY OUT</p>
+          <h2 id="room-heading">Each tile gets one step. Find the door.</h2>
+        </div>
+        <span id="steps" class="steps" aria-label="Steps taken">00</span>
+      </div>
+
+      <div id="room" class="room" role="img" aria-label="A pixel maze where each floor tile can be entered only once. Find the pale doorway."></div>
+      <p id="status" class="status" aria-live="polite">Each tile gets one step. Reach the pale doorway.</p>
+
+      <nav class="dpad" aria-label="Movement controls">
+        <button class="move up" type="button" data-direction="up" aria-label="Walk up">▲</button>
+        <button class="move left" type="button" data-direction="left" aria-label="Walk left">◀</button>
+        <span class="dpad-core" aria-hidden="true">·</span>
+        <button class="move right" type="button" data-direction="right" aria-label="Walk right">▶</button>
+        <button class="move down" type="button" data-direction="down" aria-label="Walk down">▼</button>
+      </nav>
+
+      <div class="footer-line">
+        <span>TOUCH A DIRECTION TO WALK</span>
+        <button id="reset" class="reset" type="button">RESET <span aria-hidden="true">↺</span></button>
+      </div>
+    </section>
+    <p class="keyboard-note">Keyboard: arrows or W A S D · R resets</p>
+  </main>
+</body>
+</html>
